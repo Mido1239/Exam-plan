@@ -51,7 +51,11 @@
         margin:0; background:var(--bg); color:var(--ink);
         font-family:"IBM Plex Sans Arabic", system-ui, sans-serif;
         line-height:1.65;
+        overflow-x:clip;
+        -webkit-text-size-adjust:100%;
       }
+      .card, .row, .row > div{ min-width:0; }
+      .row p, .chip{ overflow-wrap:break-word; }
       h1,h2,h3,.num,.date-big{ font-family:"Cairo", "IBM Plex Sans Arabic", sans-serif; }
       .wrap{ max-width:1060px; margin:0 auto; padding:20px 16px 56px; }
 
@@ -93,7 +97,7 @@
 
       /* ---------- Timeline ---------- */
       .timeline{ margin:22px 4px 4px; }
-      .tl-track{ position:relative; height:8px; background:var(--surface2); border-radius:99px; margin:34px 10px 8px; }
+      .tl-track{ position:relative; height:8px; background:var(--surface2); border-radius:99px; margin:34px 58px 8px; }
       .tl-fill{ position:absolute; inset-inline-start:0; top:0; bottom:0; width:0%; background:var(--teal); border-radius:99px; transition:width .8s ease; }
       .tl-dot{ position:absolute; top:50%; transform:translate(50%,-50%); width:20px; height:20px; border-radius:50%; background:var(--surface); border:4px solid var(--teal); }
       [dir="rtl"] .tl-dot{ transform:translate(-50%,-50%); }
@@ -101,7 +105,70 @@
       .tl-dot.coral{ border-color:var(--coral); }
       .tl-dot span{ position:absolute; bottom:26px; inset-inline-start:50%; transform:translateX(50%); white-space:nowrap; font-size:13px; font-weight:700; color:var(--muted); }
       [dir="rtl"] .tl-dot span{ transform:translateX(-50%); }
+      /* End dot: align the label to the dot's outer edge so it grows inward, never off-screen */
+      .timeline .tl-dot.end span{ inset-inline-start:auto; inset-inline-end:0; transform:none; }
       .tl-cap{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:26px; }
+
+      /* ---------- Oral schedule ---------- */
+      .sched{ margin-top:26px; background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+      .sched-head{ background:var(--teal-dark); color:#f2faf7; padding:18px 22px 16px; }
+      @media (prefers-color-scheme: dark){ .sched-head{ background:#0a3d36; } }
+      .sched-head h2{ margin:0 0 4px; font-size:23px; font-weight:900; }
+      .sched-head .uni{ margin:0; font-size:14.5px; color:#cfe8e1; font-weight:600; }
+      .sched-meta{ display:flex; flex-wrap:wrap; gap:8px; padding:14px 20px 4px; }
+      .sched-meta .mchip{
+        font-size:13.5px; font-weight:800; padding:4px 14px; border-radius:999px;
+        background:var(--teal-soft); color:var(--teal-dark); border:1.5px solid var(--teal);
+      }
+      .sched-meta .mchip.day{ background:var(--amber); border-color:var(--amber); color:#241a02; }
+      .sched-table-wrap{ padding:12px 20px 6px; }
+      table.sched-table{ width:100%; border-collapse:separate; border-spacing:0; font-size:14.5px; }
+      .sched-table th{
+        background:var(--teal); color:#fff; font-family:"Cairo",sans-serif; font-weight:800; font-size:15px;
+        padding:10px 12px; text-align:start; border-bottom:3px solid var(--amber);
+      }
+      @media (prefers-color-scheme: dark){ .sched-table th{ color:#06231f; } }
+      .sched-table th:first-child{ border-start-start-radius:10px; }
+      .sched-table th:last-child{ border-start-end-radius:10px; }
+      .sched-table td{ padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+      .sched-table tbody tr:nth-child(even) td{ background:var(--bg); }
+      .sched-table tbody tr:last-child td{ border-bottom:none; }
+      .sched-table .subj{ font-weight:800; font-size:15px; }
+      .time-badge{
+        display:inline-block; white-space:nowrap; font-weight:900; font-family:"Cairo",sans-serif; font-size:14.5px;
+        background:var(--amber-soft); color:#8a5d00; border:1.5px solid var(--amber);
+        padding:2px 12px; border-radius:999px;
+      }
+      @media (prefers-color-scheme: dark){ .time-badge{ color:var(--amber); } }
+      .place-badge{
+        display:inline-block; white-space:nowrap; font-weight:800; font-size:13.5px;
+        background:var(--teal-soft); color:var(--teal-dark); padding:2px 12px; border-radius:999px;
+      }
+      .sched-note{ margin:10px 20px 18px; background:var(--amber-soft); border-radius:10px; padding:11px 15px; font-size:14.5px; }
+      .sched-note b{ font-weight:800; }
+      .sched-note p{ margin:0 0 4px; }
+      .sched-note p:last-child{ margin-bottom:0; }
+      /* Mobile: schedule table becomes stacked session cards */
+      @media (max-width:720px){
+        .sched-table-wrap{ padding:10px 14px 4px; }
+        .sched-table thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+        .sched-table, .sched-table tbody, .sched-table tr, .sched-table td{ display:block; width:100%; }
+        .sched-table tr{
+          border:1.5px solid var(--line); border-radius:12px; margin-bottom:12px; overflow:hidden;
+          background:var(--surface);
+        }
+        .sched-table tbody tr:nth-child(even) td{ background:transparent; }
+        .sched-table td{ border-bottom:1px dashed var(--line); padding:9px 13px; }
+        .sched-table td:last-child{ border-bottom:none; }
+        .sched-table td::before{
+          content:attr(data-label); display:block; font-size:12px; font-weight:800; color:var(--teal); margin-bottom:2px;
+        }
+        .sched-table td.subj-cell{ background:var(--teal-soft); }
+        .sched-table td.subj-cell::before{ display:none; }
+        .sched-note{ margin:6px 14px 16px; }
+        .sched-meta{ padding:12px 14px 2px; }
+        .sched-head{ padding:16px 16px 14px; }
+      }
 
       /* ---------- Filter ---------- */
       .filterbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:26px 0 6px; }
@@ -113,6 +180,14 @@
       }
       .fbtn[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
       @media (prefers-color-scheme: dark){ .fbtn[aria-pressed="true"]{ color:#06231f; } }
+      .fbtn[aria-expanded="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
+      @media (prefers-color-scheme: dark){ .fbtn[aria-expanded="true"]{ color:#06231f; } }
+      .sched-toggle{ display:inline-flex; align-items:center; gap:7px; }
+      .new-badge{
+        background:var(--coral); color:#fff; font-size:11.5px; font-weight:800; line-height:1.6;
+        padding:1px 9px; border-radius:999px;
+      }
+      .sched[hidden]{ display:none; }
 
       /* ---------- Cards ---------- */
       .grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
@@ -266,6 +341,20 @@
       .summary ul{ margin:0; padding-inline-start:20px; font-size:15px; display:grid; grid-template-columns:1fr 1fr; gap:4px 26px; }
       footer{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:30px; }
 
+      /* ---------- Responsive: tablets & large screens ---------- */
+      @media (min-width:1400px){
+        .wrap{ max-width:1180px; }
+      }
+      @media (max-width:900px){
+        .wrap{ padding:18px 14px 48px; }
+        .grid{ gap:12px; }
+        .card{ padding:17px 16px 14px; }
+        .poster{ padding:26px 22px 22px; }
+      }
+      @media (max-width:720px){
+        .grid{ grid-template-columns:1fr; }
+        .card.wide{ grid-column:auto; }
+      }
       @media (max-width:640px){
         .dates{ grid-template-columns:1fr; }
         .grid{ grid-template-columns:1fr; }
@@ -273,6 +362,30 @@
         .summary ul{ grid-template-columns:1fr; }
         .poster{ padding:24px 18px 20px; }
         .wrap{ padding:14px 12px 44px; }
+        /* keep the timeline end labels inside the screen */
+        .tl-track{ margin-inline:54px; }
+        .tl-dot span{ font-size:12px; }
+        .progress{ padding:14px 16px; gap:10px; }
+        .p-track{ min-width:140px; }
+        .marks .bar{ font-size:12px; }
+        .marks .legend{ flex-direction:column; gap:2px; }
+      }
+      /* ---------- Responsive: very small phones ---------- */
+      @media (max-width:400px){
+        .poster{ padding:20px 14px 18px; border-radius:16px; }
+        .date-card{ padding:13px 14px; }
+        .card{ padding:15px 13px 13px; border-radius:14px; }
+        .card-head h2{ font-size:19px; }
+        .avatar{ width:46px; height:46px; border-radius:12px; font-size:18px; }
+        .row{ padding:9px 10px; }
+        .row p{ font-size:14.5px; }
+        .bignum{ min-width:72px; padding:5px 10px; }
+        .bignum .num{ font-size:21px; }
+        .check-btn{ font-size:14px; padding:7px 10px; }
+        .fbtn{ padding:5px 14px; font-size:14px; }
+        .copy-btn{ width:100%; }
+        .summary{ padding:15px 14px; }
+        .p-pct{ font-size:19px; min-width:52px; }
       }
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
@@ -286,12 +399,12 @@
       <!-- ===== Header ===== -->
       <header class="poster">
         <h1>خطة الامتحانات 📚</h1>
-        <p class="sub">كل اللي محتاج تعرفه عن الشفوي والفاينل والشيتات — خمس مواد، في صفحة واحدة.</p>
+        <p class="sub">كل اللي محتاج تعرفه عن الشفوي والفاينل والشيتات — بآخر تحديث للشيتات: إيه يتحل وإيه يتطبع وصفاته، في صفحة واحدة.</p>
         <div class="dates">
           <div class="date-card urgent">
             <div class="lbl">🗣️ الامتحان الشفوي — الأقرب</div>
-            <div class="date-big">١٢ / ١٢</div>
-            <div class="when">السبت ١٢ ديسمبر ٢٠٢٦</div>
+            <div class="date-big">١٦ / ١٢</div>
+            <div class="when">الأربعاء ١٦ ديسمبر ٢٠٢٦</div>
             <span class="countdown" id="cd-oral">…</span>
           </div>
           <div class="date-card">
@@ -308,11 +421,76 @@
         <div class="tl-track">
           <div class="tl-fill" id="tl-fill"></div>
           <div class="tl-dot" id="tl-now" style="inset-inline-start:0%"><span>النهاردة</span></div>
-          <div class="tl-dot amber" style="inset-inline-start:33.3%"><span>الشفوي ١٢/١٢</span></div>
-          <div class="tl-dot coral" style="inset-inline-start:100%"><span>الفاينل ٢٦/١٢</span></div>
+          <div class="tl-dot amber" style="inset-inline-start:52.4%"><span>الشفوي ١٦/١٢</span></div>
+          <div class="tl-dot coral end" style="inset-inline-start:100%"><span>الفاينل ٢٦/١٢</span></div>
         </div>
-        <p class="tl-cap">أسبوع واحد يفصلك عن الشفوي، و٣ أسابيع عن الفاينل — الوقت لصالحك لو بدأت دلوقتي.</p>
+        <p class="tl-cap">فاضل ١٠ أيام على الشفوي و٢٠ يوم على الفاينل — الوقت لصالحك لو بدأت دلوقتي.</p>
       </div>
+
+      <!-- ===== Oral exam schedule (official table) ===== -->
+      <section class="sched" id="oral-sched" aria-label="جدول جلسات الشفوي" hidden>
+        <div class="sched-head">
+          <h2>🗓️ جدول جلسات الشفوي</h2>
+          <p class="uni">جامعة طنطا — كلية الآداب — برنامج اللغة الإنجليزية والترجمة</p>
+        </div>
+        <div class="sched-meta">
+          <span class="mchip day">اليوم: الأربعاء ١٦/١٢</span>
+          <span class="mchip">المستوى الثاني</span>
+          <span class="mchip">الفصل الدراسي الأول ٢٠٢٦/٢٠٢٧</span>
+          <span class="mchip">٧ جلسات — فترتان: ١٠–١٢ و ١٢–٢</span>
+        </div>
+        <div class="sched-table-wrap">
+          <table class="sched-table">
+            <thead>
+              <tr>
+                <th scope="col">المادة</th>
+                <th scope="col">التوقيت</th>
+                <th scope="col">المكان</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">مهارات الكتابة</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٠ – ١٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١٠)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">نصوص للتحليل النقدي</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٠ – ١٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١٠)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">شعر (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٠ – ١٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١١)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">الترجمة من الإنجليزية إلى العربية (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٢ – ٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١١)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">أدب وحضارة كلاسيكية</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٢ – ٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١٣)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">قواعد اللغة الإنجليزية (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٢ – ٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١٠)</span></td>
+              </tr>
+              <tr>
+                <td class="subj-cell" data-label="المادة"><span class="subj">اللغة العربية (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">١٠ – ١٢</span></td>
+                <td data-label="المكان"><span class="place-badge">مدرج (١٢)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sched-note">
+          <p><b>ملاحظات:</b> يرجى من الطلاب الحفاظ على الهدوء والنظام أثناء الامتحان والتأكد من أرقامهم في الكشف المرسل مسبقًا على المجموعة الخاصة بكل مستوى.</p>
+        </div>
+      </section>
 
       <!-- ===== Filter ===== -->
       <div class="filterbar" role="group" aria-label="تصفية حسب نوع الامتحان">
@@ -321,6 +499,7 @@
         <button class="fbtn" data-filter="oral" aria-pressed="false">الشفوي</button>
         <button class="fbtn" data-filter="final" aria-pressed="false">الفاينل</button>
         <button class="fbtn" data-filter="sheet" aria-pressed="false">الشيت</button>
+        <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي <span class="new-badge">جديد</span></button>
       </div>
 
       <!-- ===== Study progress ===== -->
@@ -362,8 +541,8 @@
             </div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
-                <p>مقالي عن: <span class="en">relation between English spelling and pronunciation</span></p>
-                <div class="chips"><span class="chip">Pages 50 – 60</span></div>
+                <p>هنطبع الشيت من صفحة <b>٥٢</b> لـ <b>٦٠</b> — ومقالي عن: <span class="en">relation between English spelling and pronunciation</span></p>
+                <div class="chips"><span class="chip">Pages 52 – 60</span></div>
               </div>
             </div>
           </div>
@@ -371,7 +550,7 @@
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
             <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت الشيت</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -389,9 +568,9 @@
             <div class="row tag-final"><span class="tag">فاينل</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
-                <p>أول <b>خمس صفحات</b>، لحد سؤال <b>٢٥</b></p>
+                <p>هنطبع أول <b>خمس صفحات</b>، لحد سؤال <b>٢٥</b></p>
                 <div class="bignums">
-                  <div class="bignum"><span class="num">5</span><span class="cap">صفحات</span></div>
+                  <div class="bignum"><span class="num">5</span><span class="cap">صفحات — طباعة</span></div>
                   <div class="bignum"><span class="num">٢٥</span><span class="cap">لحد سؤال</span></div>
                 </div>
               </div>
@@ -401,7 +580,7 @@
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
             <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت الشيت</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -434,15 +613,15 @@
               </div>
             </div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div><p>من <span class="en">P1</span> إلى <span class="en">P6</span></p>
-              <div class="chips"><span class="chip">P1 → P6</span></div></div>
+              <div><p>هنطبع الشيت اللي في أول الكتاب — الصفحات <b>٢ و٣ و٤ و٥</b></p>
+              <div class="chips"><span class="chip">Pages 2 – 5</span></div></div>
             </div>
           </div>
           <div class="checks" role="group" aria-label="مهام المادة">
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
             <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت الشيت</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -458,13 +637,18 @@
           <div class="rows">
             <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس — أخف مادة في الشفوي ✅</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
-            <div class="row tag-sheet"><span class="tag">شيت</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
+            <div class="row tag-sheet"><span class="tag">شيت</span>
+              <div>
+                <p>هنحل أسئلة قصة <span class="en">Cat in the Rain</span> — أول <b>٤ صفحات</b></p>
+                <div class="chips"><span class="chip">Cat in the Rain</span><span class="chip">First 4 pages</span></div>
+              </div>
+            </div>
           </div>
           <div class="checks" role="group" aria-label="مهام المادة">
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
             <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت الشيت</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -480,27 +664,126 @@
           <div class="rows">
             <div class="row tag-oral"><span class="tag">شفوي</span><p>آخر أسئلة في الكتاب</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span><p>مقالي: <b>تعريف</b> + عناوين ليها <b>فروع واختصارات</b></p></div>
-            <div class="row tag-sheet"><span class="tag">شيت</span><p>نفس أسئلة الشفوي بالظبط — ذاكرها مرة واحدة تكفي الاتنين 🔁</p></div>
+            <div class="row tag-sheet"><span class="tag">شيت</span>
+              <div>
+                <p>هنطبع الشيت — الصفحات من <b>١٣٦</b> لـ <b>١٣٩</b></p>
+                <div class="chips"><span class="chip">Pages 136 – 139</span></div>
+              </div>
+            </div>
           </div>
           <div class="checks" role="group" aria-label="مهام المادة">
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
             <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت الشيت</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
+        <!-- Dr Sara - Literature part -->
+        <article class="card">
+          <div class="card-head">
+            <div class="avatar">س</div>
+            <div>
+              <h2>د. سارة — جزء الأدب</h2>
+              <div class="subject">أدب · جزء د. سارة</div>
+            </div>
+            <span class="badge-guaranteed">شيت جديد</span>
+          </div>
+          <div class="rows">
+            <div class="row tag-sheet"><span class="tag">شيت</span>
+              <div>
+                <p>هنطبع أول <b>١٠ أسئلة</b> — الصفحات <b>٢٥١ و٢٥٢ و٢٥٣</b></p>
+                <div class="bignums">
+                  <div class="bignum"><span class="num">١٠</span><span class="cap">أول أسئلة</span></div>
+                  <div class="bignum"><span class="num">251–253</span><span class="cap">صفحات</span></div>
+                </div>
+                <div class="chips"><span class="chip">Pages 251, 252, 253</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="checks" role="group" aria-label="مهام المادة">
+            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">طبعت الشيت</span></button>
+          </div>
+        </article>
+
+        <!-- Poetry: Dr Kamal & Dr Moataz -->
+        <article class="card">
+          <div class="card-head">
+            <div class="avatar">ش</div>
+            <div>
+              <h2>د. كمال و د. معتز</h2>
+              <div class="subject">شعر</div>
+            </div>
+            <span class="badge-guaranteed">شيت جديد</span>
+          </div>
+          <div class="rows">
+            <div class="row tag-sheet"><span class="tag">شيت</span>
+              <div>
+                <p>هنطبع <b>الشيت كامل</b> — ليهم شيت <b>منفصل عن الكتاب</b></p>
+                <div class="chips"><span class="chip">Full sheet</span><span class="chip">Separate from book</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="checks" role="group" aria-label="مهام المادة">
+            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">طبعت الشيت كامل</span></button>
+          </div>
+        </article>
+
+        <!-- Translation: Dr Heba -->
+        <article class="card">
+          <div class="card-head">
+            <div class="avatar">هـ</div>
+            <div>
+              <h2>د. هبة</h2>
+              <div class="subject">ترجمة</div>
+            </div>
+            <span class="badge-guaranteed">شيت جديد</span>
+          </div>
+          <div class="rows">
+            <div class="row tag-sheet"><span class="tag">شيت</span>
+              <div>
+                <p>الشيت من صفحة <b>١٨٧</b> لـ <b>١٩٠</b></p>
+                <div class="chips"><span class="chip">Pages 187 – 190</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="checks" role="group" aria-label="مهام المادة">
+            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- ===== Sheets print list ===== -->
+      <section class="summary" aria-label="قائمة الشيتات للطباعة والحل">
+        <h2>🖨️ الشيتات — هتطبع إيه وهتحل إيه؟</h2>
+        <ul>
+          <li><b>النصوص (د. سارة):</b> حل أسئلة <span dir="ltr">Cat in the Rain</span> — أول ٤ صفحات.</li>
+          <li><b>الشعر (د. كمال و د. معتز):</b> طباعة الشيت كامل — شيت منفصل عن الكتاب.</li>
+          <li><b>الأدب — جزء د. سارة:</b> طباعة أول ١٠ أسئلة — ص ٢٥١ و٢٥٢ و٢٥٣.</li>
+          <li><b>الأدب — جزء د. وفاء:</b> طباعة الشيت — ص ١٣٦ لـ ١٣٩.</li>
+          <li><b>مهارات الكتابة (د. سعيد):</b> طباعة شيت أول الكتاب — ص ٢ و٣ و٤ و٥.</li>
+          <li><b>القواعد (د. فاطمة):</b> طباعة أول ٥ صفحات.</li>
+          <li><b>القواعد (د. نجم):</b> طباعة ص ٥٢ لـ ٦٠.</li>
+          <li><b>الترجمة (د. هبة):</b> الشيت ص ١٨٧ لـ ١٩٠.</li>
+        </ul>
       </section>
 
       <!-- ===== Quick summary ===== -->
       <section class="summary">
         <h2>الخلاصة في سطور</h2>
         <ul>
-          <li>الشفوي عند <b>الخمسة كلهم</b> — و٤ منهم قراءة.</li>
-          <li>شفوي د. وفاء = شيتها نفسه: مجهود واحد لنتيجتين.</li>
+          <li>الشفوي عند <b>الخمسة الأوائل</b> — و٤ منهم قراءة.</li>
           <li>فاينل د. نجم ود. سعيد محسوب بالدرجات: ٦٠ درجة لكل واحد (٤٢ مقالي + ١٨ MCQ).</li>
-          <li>شيت د. نجم مقالي ومحدد الصفحات: ٥٠ لـ ٦٠.</li>
-          <li>شيت د. فاطمة قصير: ٥ صفحات بس لحد سؤال ٢٥.</li>
+          <li>شيت د. نجم يتطبع: ٥٢ لـ ٦٠.</li>
+          <li>شيت د. فاطمة يتطبع: أول ٥ صفحات لحد سؤال ٢٥.</li>
+          <li>شيت د. سعيد يتطبع من أول الكتاب: ص ٢ لـ ٥.</li>
+          <li>شيت نصوص د. سارة: حل أسئلة Cat in the Rain — أول ٤ صفحات.</li>
+          <li>شيت أدب د. سارة: أول ١٠ أسئلة (٢٥١–٢٥٣)، وأدب د. وفاء: ١٣٦–١٣٩.</li>
+          <li>شيت الشعر (كمال ومعتز) كامل ومنفصل عن الكتاب، وترجمة د. هبة: ١٨٧–١٩٠.</li>
           <li>فاينل د. وفاء مقالي كله: تعريفات وعناوين بفروعها واختصاراتها.</li>
         </ul>
         <button class="copy-btn" id="copy-btn" type="button">📋 انسخ الملخص وابعتُه لزمايلك</button>
@@ -511,7 +794,7 @@
 
     <script>
       (function(){
-        // ---- Countdowns (exam dates fixed: oral 12 Dec 2026, final 26 Dec 2026) ----
+        // ---- Countdowns (exam dates fixed: oral 16 Dec 2026, final 26 Dec 2026) ----
         var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
         function toAr(s){ return String(s).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
         function setCountdown(id, target){
@@ -526,7 +809,7 @@
           else if(days === 0) el.textContent = '📍 النهاردة — بالتوفيق!';
           else el.textContent = '✔️ الامتحان عدّى';
         }
-        setCountdown('cd-oral', new Date(2026, 11, 12));
+        setCountdown('cd-oral', new Date(2026, 11, 16));
         setCountdown('cd-final', new Date(2026, 11, 26));
 
         // ---- Timeline progress: from 5 Dec (plan date) to 26 Dec ----
@@ -540,7 +823,7 @@
         if(nowDot) nowDot.style.insetInlineStart = pct + '%';
 
         // ---- Filter: highlight one exam type across all cards ----
-        var btns = document.querySelectorAll('.fbtn');
+        var btns = document.querySelectorAll('.fbtn[data-filter]');
         btns.forEach(function(btn){
           btn.addEventListener('click', function(){
             btns.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
@@ -554,6 +837,21 @@
             });
           });
         });
+
+        // ---- Oral schedule toggle: hidden until the "جدول الشفوي" button is pressed ----
+        var schedToggle = document.getElementById('sched-toggle');
+        var sched = document.getElementById('oral-sched');
+        if(schedToggle && sched){
+          // Place the schedule right under the filter bar, where its button lives
+          var filterbar = document.querySelector('.filterbar');
+          if(filterbar && filterbar.nextSibling !== sched) filterbar.after(sched);
+          schedToggle.addEventListener('click', function(){
+            var opening = sched.hidden;
+            sched.hidden = !opening;
+            schedToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            if(opening) sched.scrollIntoView({ behavior:'smooth', block:'start' });
+          });
+        }
 
         // ---- Study progress: 3 tasks per subject (oral / final / sheet) ----
         var checkBtns = document.querySelectorAll('.check-btn');
@@ -613,14 +911,26 @@
           copyBtn.addEventListener('click', function(){
             var text = [
               '📚 خطة الامتحانات',
-              '🗣️ الشفوي: السبت ١٢/١٢/٢٠٢٦',
+              '🗣️ الشفوي: الأربعاء ١٦/١٢/٢٠٢٦',
               '✍️ الفاينل: السبت ٢٦/١٢/٢٠٢٦',
               '',
-              'د. نجم (قواعد): شفوي قراءة — فاينل: سؤالان مقالي (٤٢°) + ٩ MCQ (١٨°) = ٦٠° — شيت مقالي: relation between English spelling and pronunciation (ص ٥٠–٦٠)',
-              'د. فاطمة (قواعد): شفوي أي قطعة — شيت: أول ٥ صفحات لحد سؤال ٢٥',
-              'د. سعيد (مهارات كتابة): شفوي قراءة — فاينل: ١٨ MCQ (١٨°) + مقالي ٤٢° (تختار ٢ من metonymy و prices و irony) = ٦٠° — شيت: P1 إلى P6',
-              'د. سارة الشيخ (تحليل ونصوص): شفوي قراءة بس',
-              'د. وفاء (أدب وحضارة كلاسيكية): شفوي آخر أسئلة الكتاب والشيت نفسها — فاينل مقالي: تعريف + عناوين بفروع واختصارات',
+              '🗓️ جلسات الشفوي — الأربعاء ١٦/١٢ (المستوى الثاني):',
+              'مهارات الكتابة: ١٠–١٢ — مدرج ١٠ — لجنة: د/ سعيد الجوهري، د/ سارة الشيخ، د/ منال عبد السلام',
+              'نصوص للتحليل النقدي: ١٠–١٢ — مدرج ١٠ — لجنة: د/ سارة الشيخ، د/ سعيد الجوهري، د/ منال عبد السلام',
+              'شعر (٢): ١٠–١٢ — مدرج ١١ — لجنة: د/ معتز المرجي، د/ كمال الغمراوي، د/ هاتي حلمي',
+              'اللغة العربية (٢): ١٠–١٢ — مدرج ١٢ — لجنة: د/ بشير الشوربجي، د/ عهدي السيسي، د/ أحمد عبد الفتاح',
+              'الترجمة من الإنجليزية إلى العربية (٢): ١٢–٢ — مدرج ١١ — لجنة: د/ هبة المصري، د/ معتز المرجي، د/ هاتي حلمي',
+              'أدب وحضارة كلاسيكية: ١٢–٢ — مدرج ١٣ — لجنة: د/ وفاء القنام، د/ سارة الشيخ، د/ منال عبد السلام',
+              'قواعد اللغة الإنجليزية (٢): ١٢–٢ — مدرج ١٠ — لجنة: د/ محمد نجم، د/ فاطمة توكل، د/ كمال الغمراوي',
+              '',
+              'د. نجم (قواعد): شفوي قراءة — فاينل: سؤالان مقالي (٤٢°) + ٩ MCQ (١٨°) = ٦٠° — شيت مقالي: relation between English spelling and pronunciation — طباعة ص ٥٢–٦٠',
+              'د. فاطمة (قواعد): شفوي أي قطعة — شيت: طباعة أول ٥ صفحات لحد سؤال ٢٥',
+              'د. سعيد (مهارات كتابة): شفوي قراءة — فاينل: ١٨ MCQ (١٨°) + مقالي ٤٢° (تختار ٢ من metonymy و prices و irony) = ٦٠° — شيت: طباعة الشيت اللي في أول الكتاب ص ٢ و٣ و٤ و٥',
+              'د. سارة الشيخ (تحليل ونصوص): شفوي قراءة بس — شيت نصوص: حل أسئلة قصة Cat in the Rain (أول ٤ صفحات)',
+              'د. وفاء (أدب وحضارة كلاسيكية): شفوي آخر أسئلة الكتاب — فاينل مقالي: تعريف + عناوين بفروع واختصارات — شيت أدب (جزء د. وفاء): طباعة ص ١٣٦–١٣٩',
+              'أدب — جزء د. سارة: طباعة أول ١٠ أسئلة — ص ٢٥١ و٢٥٢ و٢٥٣',
+              'شعر (د. كمال و د. معتز): طباعة الشيت كامل — شيت منفصل عن الكتاب',
+              'ترجمة (د. هبة): الشيت ص ١٨٧–١٩٠',
               '',
               'بالتوفيق للجميع 🍀'
             ].join('\n');
