@@ -351,6 +351,81 @@
       .faq .qa p{ margin:0; font-size:15px; }
       .faq .qa p b{ font-weight:800; }
       .faq .qa .en{ direction:ltr; unicode-bidi:embed; font-weight:600; }
+      /* ---------- Welcome overlay ---------- */
+      body.welcome-open{ overflow:hidden; }
+      .welcome{
+        position:fixed; inset:0; z-index:200;
+        display:flex; align-items:center; justify-content:center;
+        padding:20px 16px;
+        background:rgba(6,32,28,.72);
+        backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+        opacity:1; transition:opacity .35s ease;
+      }
+      .welcome.closing{ opacity:0; pointer-events:none; }
+      .welcome[hidden]{ display:none; }
+      .welcome-card{
+        background:var(--teal-dark); color:#f2faf7;
+        border-radius:22px; padding:36px 32px 30px;
+        max-width:520px; width:100%; text-align:center;
+        position:relative; overflow:hidden;
+        box-shadow:0 24px 60px rgba(0,0,0,.35);
+        animation:welcome-in .45s ease both;
+      }
+      @media (prefers-color-scheme: dark){ .welcome-card{ background:#0a3d36; } }
+      .welcome-card::after{
+        content:""; position:absolute; inset-inline-end:-60px; top:-60px;
+        width:190px; height:190px; border-radius:50%;
+        border:28px solid rgba(233,164,38,.28);
+      }
+      .welcome-card::before{
+        content:""; position:absolute; inset-inline-start:-36px; bottom:-76px;
+        width:140px; height:140px; border-radius:50%;
+        border:22px solid rgba(255,255,255,.07);
+      }
+      .welcome-card > *{ position:relative; z-index:1; }
+      @keyframes welcome-in{
+        from{ opacity:0; transform:translateY(18px) scale(.97); }
+        to{ opacity:1; transform:none; }
+      }
+      .welcome .w-hello{ font-size:15px; font-weight:700; color:var(--amber); margin:0 0 6px; letter-spacing:.01em; }
+      .welcome h2{
+        font-family:"Cairo", "IBM Plex Sans Arabic", sans-serif;
+        margin:0 0 4px; font-size:clamp(30px,7vw,42px); font-weight:900; line-height:1.3;
+      }
+      .welcome .w-prog{ margin:0; font-size:clamp(17px,4vw,20px); font-weight:800; color:#cfe8e1; }
+      .welcome .w-uni{ margin:8px 0 0; font-size:15px; color:#a9cfc5; font-weight:600; }
+      .welcome .w-term{
+        display:inline-block; margin-top:14px;
+        background:rgba(255,255,255,.10); border:1.5px solid rgba(255,255,255,.25);
+        border-radius:999px; padding:4px 18px; font-size:14.5px; font-weight:700;
+      }
+      .welcome .w-desc{ margin:18px auto 0; font-size:15.5px; line-height:1.8; color:#e6f3ef; max-width:26em; }
+      .welcome .w-chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
+      .welcome .w-chip{
+        background:var(--amber); color:#241a02; font-weight:800; font-size:13.5px;
+        padding:4px 15px; border-radius:999px;
+      }
+      .welcome .w-chip.alt{ background:rgba(255,255,255,.12); color:#f2faf7; border:1.5px solid rgba(255,255,255,.3); }
+      .welcome-start{
+        font-family:inherit; font-size:17px; font-weight:800; cursor:pointer;
+        margin-top:24px; border:none; border-radius:999px;
+        background:var(--amber); color:#241a02;
+        padding:12px 46px; min-height:52px; min-width:190px;
+        box-shadow:0 8px 22px rgba(0,0,0,.25);
+        transition:transform .15s ease;
+      }
+      .welcome-start:hover{ transform:translateY(-2px); }
+      .welcome-start:active{ transform:scale(.97); }
+      @media (max-width:480px){
+        .welcome-card{ padding:30px 20px 24px; }
+        .welcome-start{ width:100%; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .welcome-card{ animation:none; }
+        .welcome{ transition:none; }
+        .welcome-start{ transition:none; }
+      }
+
       footer{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:30px; }
       footer .copyright{ margin-top:8px; font-size:13px; font-weight:600; color:var(--teal-dark); letter-spacing:.02em; }
 
@@ -407,6 +482,24 @@
     </style>
   </head>
   <body>
+    <!-- ===== Welcome overlay (shows on every visit) ===== -->
+    <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div class="welcome-card">
+        <p class="w-hello">👋 أهلاً بيك في</p>
+        <h2 id="welcome-title">المستوى الثاني</h2>
+        <p class="w-prog">برنامج اللغة الإنجليزية والترجمة</p>
+        <p class="w-uni">كلية الآداب — جامعة طنطا</p>
+        <span class="w-term">الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧</span>
+        <p class="w-desc">الموقع ده معمول مخصوص لطلبة المستوى الثاني — هتلاقي فيه مواعيد وجدول <b>الشفوي</b> و<b>الفاينل</b> وكل تفاصيل <b>الشيتات</b> لكل مادة، في مكان واحد.</p>
+        <div class="w-chips">
+          <span class="w-chip">🗣️ الشفوي ١٦ / ١٢</span>
+          <span class="w-chip">✍️ الفاينل ٢٦ / ١٢</span>
+          <span class="w-chip alt">📄 الشيتات</span>
+        </div>
+        <button class="welcome-start" id="welcome-start" type="button">ابدأ ←</button>
+      </div>
+    </div>
+
     <main class="wrap">
 
       <!-- ===== Header ===== -->
@@ -807,6 +900,26 @@
 
     <script>
       (function(){
+        // ---- Welcome overlay: shows on every visit. Pressing "ابدأ" (or
+        // ---- Escape) closes it and goes straight to the page content ----
+        var welcome = document.getElementById('welcome');
+        var welcomeStart = document.getElementById('welcome-start');
+        if(welcome && welcomeStart){
+          document.body.classList.add('welcome-open');
+          welcomeStart.focus();
+          var closeWelcome = function(){
+            if(welcome.hidden) return;
+            welcome.classList.add('closing');
+            document.body.classList.remove('welcome-open');
+            setTimeout(function(){ welcome.hidden = true; }, 360);
+          };
+          welcomeStart.addEventListener('click', closeWelcome);
+          document.addEventListener('keydown', function(e){
+            if(e.key !== 'Escape') return;
+            closeWelcome();
+          });
+        }
+
         // ---- Countdowns (exam dates fixed: oral 16 Dec 2026, final 26 Dec 2026) ----
         var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
         function toAr(s){ return String(s).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
