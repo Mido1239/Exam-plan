@@ -339,7 +339,20 @@
       }
       .summary h2{ margin:0 0 10px; font-size:19px; font-weight:800; }
       .summary ul{ margin:0; padding-inline-start:20px; font-size:15px; display:grid; grid-template-columns:1fr 1fr; gap:4px 26px; }
+
+      /* ---------- FAQ ---------- */
+      .faq{
+        margin-top:26px; background:var(--surface); border:1px solid var(--line); border-radius:16px;
+        padding:18px 20px; box-shadow:var(--shadow);
+      }
+      .faq h2{ margin:0 0 12px; font-size:19px; font-weight:800; }
+      .faq .qa{ background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:13px 15px; }
+      .faq .qa h3{ margin:0 0 5px; font-size:16.5px; font-weight:800; color:var(--teal-dark); }
+      .faq .qa p{ margin:0; font-size:15px; }
+      .faq .qa p b{ font-weight:800; }
+      .faq .qa .en{ direction:ltr; unicode-bidi:embed; font-weight:600; }
       footer{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:30px; }
+      footer .copyright{ margin-top:8px; font-size:13px; font-weight:600; color:var(--teal-dark); letter-spacing:.02em; }
 
       /* ---------- Responsive: tablets & large screens ---------- */
       @media (min-width:1400px){
@@ -742,6 +755,27 @@
             <span class="badge-guaranteed">شيت جديد</span>
           </div>
           <div class="rows">
+            <div class="row tag-oral"><span class="tag">شفوي</span>
+              <div>
+                <p>احتمال تطلب منكم تقروا من جزء بتحدده وقتها («افتحوا صفحة كذا»)، لأنها بتقيس مهارة <b>القراءة والنطق</b>. ولو مفيش وقت هتسأل في جزء محدد.</p>
+                <p style="margin-top:6px">الجزئين المحددين ليوم الأورال هما بتوع <b>أفروديت وميفستوس</b>:</p>
+                <div class="chips"><span class="chip">Aphrodite</span><span class="chip">Mephistos</span></div>
+              </div>
+            </div>
+            <div class="row tag-final"><span class="tag">فاينل</span>
+              <div style="flex:1">
+                <p>السؤال الأول: <b>٩</b> أسئلة <span class="en">MCQ</span> — كل سؤال درجتين = <b>١٨ درجة</b>، وبييجي من <b>الجزء الرابع</b> اللي بيبدأ صفحة <b>٦٦</b>، أو من أي واحد من <b>الخمس نصوص</b>.</p>
+                <p style="margin-top:6px">وبعده <b>٣ قطع ترجمة</b> من إنجليزي لعربي: <b>٢٢ + ١٠ + ١٠</b> درجة — وكل الترجمات من إنجليزي لعربي، مفيش حاجة تانية.</p>
+                <div class="marks">
+                  <div class="bar" role="img" aria-label="توزيع درجات فاينل د. هبة: الترجمة ٤٢ درجة والاختياري ١٨ درجة من مجموع ٦٠">
+                    <div class="seg-essay">ترجمة ٤٢°</div>
+                    <div class="seg-mcq">MCQ ١٨°</div>
+                  </div>
+                  <div class="legend"><span>الترجمة: ٤٢ درجة (٢٢ + ١٠ + ١٠) — إنجليزي لعربي</span><span>الـ MCQ: ١٨ درجة (٩ أسئلة × درجتين)</span><span>المجموع: ٦٠ درجة</span></div>
+                </div>
+                <p class="note" style="margin-top:8px"><b>المطلوب في الفاينل:</b> الأجزاء الأولى والتانية والتالتة مش معاكم، لأنكم اتمتحنتوا فيها في الميد تيرم. المطلوب <b>الجزء الرابع</b> من أوله لآخره، من صفحة <b>٦٦</b> لحد حوالي <b>٨٣</b>، وهو نظري بيتفهم مش بيتحفظ. والخمس نصوص تقروهم كاملين: أي نص بدأوه في المحاضرات لازم تكمّلوه لآخره، وأي نص ما بدأوهوش خالص مش مطلوب.</p>
+              </div>
+            </div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
                 <p>الشيت من صفحة <b>١٨٧</b> لـ <b>١٩٠</b></p>
@@ -751,45 +785,24 @@
           </div>
           <div class="checks" role="group" aria-label="مهام المادة">
             <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
+            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
             <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
       </section>
 
-      <!-- ===== Sheets print list ===== -->
-      <section class="summary" aria-label="قائمة الشيتات للطباعة والحل">
-        <h2>🖨️ الشيتات — هتطبع إيه وهتحل إيه؟</h2>
-        <ul>
-          <li><b>النصوص (د. سارة):</b> حل أسئلة <span dir="ltr">Cat in the Rain</span> — أول ٤ صفحات.</li>
-          <li><b>الشعر (د. كمال و د. معتز):</b> طباعة الشيت كامل — شيت منفصل عن الكتاب.</li>
-          <li><b>الأدب — جزء د. سارة:</b> طباعة أول ١٠ أسئلة — ص ٢٥١ و٢٥٢ و٢٥٣.</li>
-          <li><b>الأدب — جزء د. وفاء:</b> طباعة الشيت — ص ١٣٦ لـ ١٣٩.</li>
-          <li><b>مهارات الكتابة (د. سعيد):</b> طباعة شيت أول الكتاب — ص ٢ و٣ و٤ و٥.</li>
-          <li><b>القواعد (د. فاطمة):</b> طباعة أول ٥ صفحات.</li>
-          <li><b>القواعد (د. نجم):</b> طباعة ص ٥٢ لـ ٦٠.</li>
-          <li><b>الترجمة (د. هبة):</b> الشيت ص ١٨٧ لـ ١٩٠.</li>
-        </ul>
+      <!-- ===== FAQ ===== -->
+      <section class="faq" aria-label="الأسئلة">
+        <h2>❓ الأسئلة</h2>
+        <div class="qa">
+          <h3>ليه همتحن مقالي السنادي؟</h3>
+          <p><b>السبب:</b> قبل كورونا كانت كل الامتحانات <span class="en">essay</span>، ولما كورونا جت حوّلوا كل حاجة <span class="en">MCQ</span>، وبعدها رجعوا تدريجياً. السنة دي قرروا إن الأغلبية <span class="en">essay</span>.</p>
+        </div>
       </section>
 
-      <!-- ===== Quick summary ===== -->
-      <section class="summary">
-        <h2>الخلاصة في سطور</h2>
-        <ul>
-          <li>الشفوي عند <b>الخمسة الأوائل</b> — و٤ منهم قراءة.</li>
-          <li>فاينل د. نجم ود. سعيد محسوب بالدرجات: ٦٠ درجة لكل واحد (٤٢ مقالي + ١٨ MCQ).</li>
-          <li>شيت د. نجم يتطبع: ٥٢ لـ ٦٠.</li>
-          <li>شيت د. فاطمة يتطبع: أول ٥ صفحات لحد سؤال ٢٥.</li>
-          <li>شيت د. سعيد يتطبع من أول الكتاب: ص ٢ لـ ٥.</li>
-          <li>شيت نصوص د. سارة: حل أسئلة Cat in the Rain — أول ٤ صفحات.</li>
-          <li>شيت أدب د. سارة: أول ١٠ أسئلة (٢٥١–٢٥٣)، وأدب د. وفاء: ١٣٦–١٣٩.</li>
-          <li>شيت الشعر (كمال ومعتز) كامل ومنفصل عن الكتاب، وترجمة د. هبة: ١٨٧–١٩٠.</li>
-          <li>فاينل د. وفاء مقالي كله: تعريفات وعناوين بفروعها واختصاراتها.</li>
-        </ul>
-        <button class="copy-btn" id="copy-btn" type="button">📋 انسخ الملخص وابعتُه لزمايلك</button>
-      </section>
-
-      <footer>بالتوفيق لجميع طلبه برنامج اللغه الإنجليزيه 🍀</footer>
+      <footer>بالتوفيق لجميع طلبه برنامج اللغه الإنجليزيه 🍀<div class="copyright" dir="ltr">© 2026 Mohamed Walid</div></footer>
     </main>
 
     <script>
@@ -904,54 +917,6 @@
           });
         });
         updateProgress();
-
-        // ---- Copy a plain-text summary to send to classmates ----
-        var copyBtn = document.getElementById('copy-btn');
-        if(copyBtn){
-          copyBtn.addEventListener('click', function(){
-            var text = [
-              '📚 خطة الامتحانات',
-              '🗣️ الشفوي: الأربعاء ١٦/١٢/٢٠٢٦',
-              '✍️ الفاينل: السبت ٢٦/١٢/٢٠٢٦',
-              '',
-              '🗓️ جلسات الشفوي — الأربعاء ١٦/١٢ (المستوى الثاني):',
-              'مهارات الكتابة: ١٠–١٢ — مدرج ١٠ — لجنة: د/ سعيد الجوهري، د/ سارة الشيخ، د/ منال عبد السلام',
-              'نصوص للتحليل النقدي: ١٠–١٢ — مدرج ١٠ — لجنة: د/ سارة الشيخ، د/ سعيد الجوهري، د/ منال عبد السلام',
-              'شعر (٢): ١٠–١٢ — مدرج ١١ — لجنة: د/ معتز المرجي، د/ كمال الغمراوي، د/ هاتي حلمي',
-              'اللغة العربية (٢): ١٠–١٢ — مدرج ١٢ — لجنة: د/ بشير الشوربجي، د/ عهدي السيسي، د/ أحمد عبد الفتاح',
-              'الترجمة من الإنجليزية إلى العربية (٢): ١٢–٢ — مدرج ١١ — لجنة: د/ هبة المصري، د/ معتز المرجي، د/ هاتي حلمي',
-              'أدب وحضارة كلاسيكية: ١٢–٢ — مدرج ١٣ — لجنة: د/ وفاء القنام، د/ سارة الشيخ، د/ منال عبد السلام',
-              'قواعد اللغة الإنجليزية (٢): ١٢–٢ — مدرج ١٠ — لجنة: د/ محمد نجم، د/ فاطمة توكل، د/ كمال الغمراوي',
-              '',
-              'د. نجم (قواعد): شفوي قراءة — فاينل: سؤالان مقالي (٤٢°) + ٩ MCQ (١٨°) = ٦٠° — شيت مقالي: relation between English spelling and pronunciation — طباعة ص ٥٢–٦٠',
-              'د. فاطمة (قواعد): شفوي أي قطعة — شيت: طباعة أول ٥ صفحات لحد سؤال ٢٥',
-              'د. سعيد (مهارات كتابة): شفوي قراءة — فاينل: ١٨ MCQ (١٨°) + مقالي ٤٢° (تختار ٢ من metonymy و prices و irony) = ٦٠° — شيت: طباعة الشيت اللي في أول الكتاب ص ٢ و٣ و٤ و٥',
-              'د. سارة الشيخ (تحليل ونصوص): شفوي قراءة بس — شيت نصوص: حل أسئلة قصة Cat in the Rain (أول ٤ صفحات)',
-              'د. وفاء (أدب وحضارة كلاسيكية): شفوي آخر أسئلة الكتاب — فاينل مقالي: تعريف + عناوين بفروع واختصارات — شيت أدب (جزء د. وفاء): طباعة ص ١٣٦–١٣٩',
-              'أدب — جزء د. سارة: طباعة أول ١٠ أسئلة — ص ٢٥١ و٢٥٢ و٢٥٣',
-              'شعر (د. كمال و د. معتز): طباعة الشيت كامل — شيت منفصل عن الكتاب',
-              'ترجمة (د. هبة): الشيت ص ١٨٧–١٩٠',
-              '',
-              'بالتوفيق للجميع 🍀'
-            ].join('\n');
-            function done(){
-              copyBtn.textContent = '✓ اتنسخ! الصقه في أي محادثة';
-              setTimeout(function(){ copyBtn.textContent = '📋 انسخ الملخص وابعتُه لزمايلك'; }, 2600);
-            }
-            if(navigator.clipboard && navigator.clipboard.writeText){
-              navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
-            } else { fallback(); }
-            function fallback(){
-              var ta = document.createElement('textarea');
-              ta.value = text;
-              ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta);
-              ta.select();
-              try{ document.execCommand('copy'); done(); }catch(e){}
-              ta.remove();
-            }
-          });
-        }
       })();
     </script>
   </body>
