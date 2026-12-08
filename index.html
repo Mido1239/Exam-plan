@@ -135,8 +135,9 @@
         100%{ transform:translate(var(--rx), 0); }
       }
       /* Inside each circle there is only the exam word and its date —
-         the days-remaining counter now lives in the fixed red panel at
-         the side of the page (see .side-counter below). */
+         the days-remaining counter now lives in the red panel standing
+         beside the circles at the top of the page (see .side-counter
+         below). */
       .circle-inner{ position:relative; display:flex; flex-direction:column; align-items:center; padding:0 26px; }
       /* The exam word is now English — ORAL / FINAL — set in a classic
          academic serif (Playfair Display, the kind of lettering
@@ -222,15 +223,28 @@
         .planet-mars{ width:12px; height:12px; }
       }
 
-      /* ---------- Fixed side countdown panel (always red) ----------
-         The days-remaining counters live outside the circles now, in a
-         fixed red panel pinned to the side of the page: it stays
-         visible while scrolling, is red for both the oral and the
-         final, and its numbers are computed from the real date so they
+      /* ---------- Top zone: orbiting circles + countdown panel ----------
+         The circles and the red countdown panel sit together at the
+         top of the page in one in-flow row: the panel stands beside
+         the circles like any ordinary element, so when the visitor
+         scrolls down it rides up and away with the rest of the top
+         of the page — it does NOT follow the scroll. On narrow
+         screens the row wraps and the panel drops under the circles,
+         centred. */
+      .top-zone{
+        display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+        gap:14px 22px; margin:6px auto 2px;
+      }
+      .top-zone .orbit{ margin:0; flex:none; }
+      .top-zone .side-counter{ flex:none; }
+
+      /* ---------- Countdown panel (always red) ----------
+         The days-remaining counters live outside the circles, in a
+         red panel standing beside them at the top of the page (see
+         .top-zone above). It is red for both the oral and the final,
+         and its numbers are computed from the real date so they
          update on their own every day. */
       .side-counter{
-        position:fixed; z-index:120;
-        top:50%; inset-inline-end:10px; transform:translateY(-50%);
         background:linear-gradient(160deg, #e0341f, #a81e0c);
         color:#fff; border-radius:16px; padding:12px 10px;
         box-shadow:0 14px 30px rgba(168,30,12,.40), inset 0 0 0 2px rgba(255,255,255,.25);
@@ -244,11 +258,62 @@
       .sc-cap{ font-size:11.5px; font-weight:700; opacity:.92; }
       .sc-div{ height:1.5px; background:rgba(255,255,255,.35); margin:9px 4px; border-radius:2px; }
       @media (max-width:720px){
-        .side-counter{ inset-inline-end:6px; padding:9px 7px; min-width:70px; border-radius:13px; }
+        .side-counter{ padding:9px 7px; min-width:70px; border-radius:13px; }
         .sc-name{ font-size:12.5px; }
         .sc-num{ font-size:26px; }
         .sc-cap{ font-size:10.5px; }
         .sc-div{ margin:7px 3px; }
+      }
+
+      /* ---------- Countdown panel: hover/tap explosion ----------
+         The panel stands in the normal page flow beside the circles
+         (see .top-zone above) — no fixed positioning, so it scrolls
+         away with the top of the page like any ordinary element.
+         It is also interactive: hovering it with the mouse or tapping
+         it on a phone runs a sequence — the numbers plummet crazily
+         to zero while the panel shakes, then it explodes in
+         red-and-gold sparks, then it reforms and counts back up to
+         the real remaining days (script-driven). All motion happens
+         on the inner wrapper (.sc-inner) and in a full-screen
+         particle layer, so the panel's own spot in the flow is never
+         disturbed. Like the other effects the user asked for, this is
+         deliberately NOT gated on prefers-reduced-motion (his device
+         reports reduced motion, which silently killed earlier
+         effects he wanted). */
+      .side-counter{
+        cursor:pointer; user-select:none; -webkit-user-select:none;
+        -webkit-tap-highlight-color:transparent;
+        transition:box-shadow .25s ease;
+      }
+      .side-counter:hover{
+        box-shadow:0 14px 34px rgba(168,30,12,.55), 0 0 24px rgba(255,90,50,.50), inset 0 0 0 2px rgba(255,255,255,.45);
+      }
+      .sc-inner{ will-change:transform, opacity, filter; }
+      .sc-inner.shaking{ animation:sc-shake .09s linear infinite; }
+      @keyframes sc-shake{
+        0%{ transform:translate(0,0) rotate(0deg); }
+        25%{ transform:translate(1.7px,-1.3px) rotate(.8deg); }
+        50%{ transform:translate(-1.9px,1.1px) rotate(-.9deg); }
+        75%{ transform:translate(1.3px,1.7px) rotate(.6deg); }
+        100%{ transform:translate(-1.1px,-1.7px) rotate(-.7deg); }
+      }
+      /* Explosion particle layer: fixed above everything, never clickable */
+      .sc-boom-layer{ position:fixed; inset:0; z-index:400; pointer-events:none; overflow:hidden; }
+      .sc-particle{ position:absolute; border-radius:50%; will-change:transform, opacity; }
+      .sc-particle.star{
+        border-radius:0;
+        clip-path:polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+      }
+      .sc-ring{
+        position:absolute; border-radius:50%;
+        border:3px solid rgba(255,190,80,.9);
+        box-shadow:0 0 24px rgba(255,120,40,.55), inset 0 0 24px rgba(255,120,40,.35);
+        will-change:transform, opacity;
+      }
+      .sc-flash{
+        position:absolute; border-radius:50%;
+        background:radial-gradient(circle, rgba(255,244,214,.95) 0%, rgba(255,176,66,.75) 34%, rgba(255,80,30,.35) 58%, rgba(255,80,30,0) 72%);
+        will-change:transform, opacity;
       }
 
       /* ---------- Oral schedule ---------- */
@@ -910,22 +975,10 @@
     </div>
     <div id="mg-sparks" aria-hidden="true"></div>
 
-    <!-- ===== Fixed side countdown panel: always red, always visible.
-         Holds the days-remaining counter for the oral and the final;
-         the numbers are computed from the real date and update daily. ===== -->
-    <aside class="side-counter" aria-label="العدّاد التنازلي للأيام المتبقية">
-      <div class="sc-item" id="sc-oral-item">
-        <span class="sc-name">الشفوي</span>
-        <span class="sc-num" id="sc-oral-num">٠</span>
-        <span class="sc-cap" id="sc-oral-cap">يوم متبقّي</span>
-      </div>
-      <div class="sc-div" aria-hidden="true"></div>
-      <div class="sc-item" id="sc-final-item">
-        <span class="sc-name">الفاينل</span>
-        <span class="sc-num" id="sc-final-num">٠</span>
-        <span class="sc-cap" id="sc-final-cap">يوم متبقّي</span>
-      </div>
-    </aside>
+    <!-- ===== Explosion particle layer for the countdown panel: the
+         red-and-gold sparks, flash and shockwave ring of the
+         hover/tap sequence live here (script-driven, decorative). ===== -->
+    <div class="sc-boom-layer" id="sc-boom-layer" aria-hidden="true"></div>
 
     <!-- ===== Welcome overlay (shows on every visit) ===== -->
     <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
@@ -947,11 +1000,14 @@
 
     <main class="wrap">
 
-      <!-- ===== Floating date circles: no container — the oral and
-           final circles float on the page background and slowly orbit
-           each other around a shared centre. Each circle holds only the
-           exam word and its date; the countdown lives in the fixed red
-           side panel ===== -->
+      <!-- ===== Top zone: the floating date circles with the red
+           countdown panel standing beside them, all in the normal
+           page flow — the oral and final circles float on the page
+           background and slowly orbit each other around a shared
+           centre. Each circle holds only the exam word and its date;
+           the countdown lives in the red panel next to them, and the
+           whole zone scrolls away with the top of the page. ===== -->
+      <div class="top-zone">
       <section class="orbit" aria-label="مواعيد الامتحانات">
         <div class="space-bg" id="space-bg" aria-hidden="true">
           <span class="planet planet-saturn"></span>
@@ -976,6 +1032,28 @@
             </div>
         </div>
       </section>
+
+      <!-- ===== Countdown panel: always red, standing in the page flow
+           beside the circles at the top of the page. Holds the
+           days-remaining counter for the oral and the final; the
+           numbers are computed from the real date and update daily.
+           Hovering or tapping it runs the explosion sequence. ===== -->
+      <aside class="side-counter" id="side-counter" aria-label="العدّاد التنازلي للأيام المتبقية">
+        <div class="sc-inner" id="sc-inner">
+        <div class="sc-item" id="sc-oral-item">
+          <span class="sc-name">الشفوي</span>
+          <span class="sc-num" id="sc-oral-num">٠</span>
+          <span class="sc-cap" id="sc-oral-cap">يوم متبقّي</span>
+        </div>
+        <div class="sc-div" aria-hidden="true"></div>
+        <div class="sc-item" id="sc-final-item">
+          <span class="sc-name">الفاينل</span>
+          <span class="sc-num" id="sc-final-num">٠</span>
+          <span class="sc-cap" id="sc-final-cap">يوم متبقّي</span>
+        </div>
+        </div>
+      </aside>
+      </div>
 
       <!-- ===== Oral exam schedule (official table) ===== -->
       <section class="sched" id="oral-sched" aria-label="جدول جلسات الشفوي" hidden>
@@ -1181,7 +1259,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس — أخف مادة في الشفوي ✅</p></div>
+            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس — أخف مادة في الشفوي</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
@@ -1534,8 +1612,11 @@
           return Math.round((startTarget - startToday) / 86400000);
         }
         function animateCount(cfg, target){
+          var token = (cfg.num._animToken || 0) + 1;
+          cfg.num._animToken = token;
           var dur = 1700, start = null;
           function frame(ts){
+            if(cfg.num._animToken !== token) return;
             if(!start) start = ts;
             var t = Math.min((ts - start) / dur, 1);
             var eased = 1 - Math.pow(1 - t, 3);
@@ -1586,6 +1667,192 @@
           startCounter(setupCounter('sc-oral', new Date(2026, 11, 16), '\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0627\u0644\u0634\u0641\u0648\u064a'), 0);
           startCounter(setupCounter('sc-final', new Date(2026, 11, 26), '\u0627\u0644\u0641\u0627\u064a\u0646\u0644'), 300);
         }
+        // ---- Side counter party trick: hover (mouse) or tap (phone)
+        // ---- makes the numbers plummet crazily down to zero while
+        // ---- the panel shakes, then the panel explodes in a burst of
+        // ---- red-and-gold sparks with a flash and a shockwave ring,
+        // ---- then it reforms — gold sparkles gather in, the panel
+        // ---- springs back into its exact spot beside the circles,
+        // ---- and the numbers count back up magically to the real
+        // ---- remaining days.
+        // ---- The sequence is repeatable and guarded so it never
+        // ---- overlaps itself. Only the inner wrapper (.sc-inner)
+        // ---- moves; the panel itself never leaves its place in the
+        // ---- page flow at the top of the page.
+        var scPanel = document.getElementById('side-counter');
+        var scInner = document.getElementById('sc-inner');
+        var scBoomLayer = document.getElementById('sc-boom-layer');
+        var scBusy = false;
+        var SC_COLORS = ['#ff3b1f', '#ff6b4a', '#e0341f', '#ffd968', '#f2b63d', '#ffb52e', '#fff3d6'];
+        function scGetCfgs(){
+          return [
+            { num: document.getElementById('sc-oral-num'), days: daysUntil(new Date(2026, 11, 16)) },
+            { num: document.getElementById('sc-final-num'), days: daysUntil(new Date(2026, 11, 26)) }
+          ];
+        }
+        function scPlummet(cfgs, done){
+          var nums = cfgs.filter(function(c){ return c.num && c.days > 0; });
+          if(!nums.length){ done(); return; }
+          var called = false;
+          var finish = function(){ if(!called){ called = true; done(); } };
+          var dur = 480, start = null;
+          function frame(ts){
+            if(called) return;
+            if(!start) start = ts;
+            var t = Math.min((ts - start) / dur, 1);
+            var eased = t * t; // accelerating fall — crazier as it nears zero
+            nums.forEach(function(c){
+              c.num.classList.remove('pop');
+              c.num.textContent = toAr(Math.max(0, Math.round(c.days * (1 - eased))));
+            });
+            if(t < 1) requestAnimationFrame(frame);
+            else { nums.forEach(function(c){ c.num.textContent = toAr(0); }); finish(); }
+          }
+          requestAnimationFrame(frame);
+          setTimeout(finish, dur + 400); // never leave the sequence hanging
+        }
+        function scSparks(cx, cy, count){
+          if(!scBoomLayer) return;
+          for(var i = 0; i < count; i++){
+            var p = document.createElement('i');
+            var star = Math.random() < 0.35;
+            p.className = 'sc-particle' + (star ? ' star' : '');
+            var size = 3 + Math.random() * (star ? 9 : 7);
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            var color = SC_COLORS[Math.floor(Math.random() * SC_COLORS.length)];
+            p.style.background = color;
+            p.style.boxShadow = '0 0 ' + (6 + Math.random() * 8).toFixed(0) + 'px ' + color;
+            p.style.left = (cx - size / 2) + 'px';
+            p.style.top = (cy - size / 2) + 'px';
+            scBoomLayer.appendChild(p);
+            var ang = Math.random() * Math.PI * 2;
+            var dist = 60 + Math.random() * 200;
+            var dx = Math.cos(ang) * dist;
+            var dy = Math.sin(ang) * dist - 42; // slight upward bias, then gravity pulls them down
+            var grav = 95 + Math.random() * 135;
+            var rot = (Math.random() * 540 - 270).toFixed(0);
+            var anim = p.animate([
+              { transform:'translate(0px,0px) rotate(0deg) scale(1)', opacity:1 },
+              { transform:'translate(' + (dx * .55).toFixed(1) + 'px,' + (dy * .55).toFixed(1) + 'px) rotate(' + (rot * .5) + 'deg) scale(1)', opacity:1, offset:.45 },
+              { transform:'translate(' + dx.toFixed(1) + 'px,' + (dy + grav).toFixed(1) + 'px) rotate(' + rot + 'deg) scale(.25)', opacity:0 }
+            ], { duration: 750 + Math.random() * 550, easing:'cubic-bezier(.15,.6,.45,1)', fill:'both' });
+            (function(el, a){
+              if(a) a.onfinish = function(){ el.remove(); };
+              else setTimeout(function(){ el.remove(); }, 1400);
+            })(p, anim);
+          }
+        }
+        function scShockwave(cx, cy, r){
+          if(!scBoomLayer) return;
+          var f = document.createElement('i');
+          f.className = 'sc-flash';
+          var fs = r * 3.6;
+          f.style.width = fs + 'px'; f.style.height = fs + 'px';
+          f.style.left = (cx - fs / 2) + 'px'; f.style.top = (cy - fs / 2) + 'px';
+          scBoomLayer.appendChild(f);
+          var fa = f.animate([
+            { transform:'scale(.25)', opacity:1 },
+            { transform:'scale(1.15)', opacity:0 }
+          ], { duration:420, easing:'ease-out', fill:'both' });
+          if(fa) fa.onfinish = function(){ f.remove(); };
+          var ring = document.createElement('i');
+          ring.className = 'sc-ring';
+          var rs = r * 1.7;
+          ring.style.width = rs + 'px'; ring.style.height = rs + 'px';
+          ring.style.left = (cx - rs / 2) + 'px'; ring.style.top = (cy - rs / 2) + 'px';
+          scBoomLayer.appendChild(ring);
+          var ra = ring.animate([
+            { transform:'scale(.35)', opacity:1 },
+            { transform:'scale(2.6)', opacity:0 }
+          ], { duration:650, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both' });
+          if(ra) ra.onfinish = function(){ ring.remove(); };
+        }
+        function scGather(cx, cy){
+          if(!scBoomLayer) return;
+          for(var i = 0; i < 22; i++){
+            var p = document.createElement('i');
+            p.className = 'sc-particle star';
+            var size = 5 + Math.random() * 7;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            var color = Math.random() < .7 ? '#ffd968' : '#ff8a5c';
+            p.style.background = color;
+            p.style.boxShadow = '0 0 8px ' + color;
+            p.style.left = (cx - size / 2) + 'px';
+            p.style.top = (cy - size / 2) + 'px';
+            scBoomLayer.appendChild(p);
+            var ang = Math.random() * Math.PI * 2;
+            var dist = 70 + Math.random() * 85;
+            var sx = Math.cos(ang) * dist, sy = Math.sin(ang) * dist;
+            var anim = p.animate([
+              { transform:'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) rotate(0deg) scale(.4)', opacity:0 },
+              { transform:'translate(' + (sx * .45).toFixed(1) + 'px,' + (sy * .45).toFixed(1) + 'px) rotate(120deg) scale(1)', opacity:1, offset:.55 },
+              { transform:'translate(0px,0px) rotate(220deg) scale(.2)', opacity:0 }
+            ], { duration: 520 + Math.random() * 220, easing:'ease-in', fill:'both' });
+            (function(el, a){
+              if(a) a.onfinish = function(){ el.remove(); };
+              else setTimeout(function(){ el.remove(); }, 900);
+            })(p, anim);
+          }
+        }
+        function scBoom(){
+          if(scBusy || !countersStarted || !scPanel || !scInner) return;
+          scBusy = true;
+          var cfgs = scGetCfgs();
+          var rect = scPanel.getBoundingClientRect();
+          var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+          var r = Math.max(rect.width, rect.height) / 2;
+          // 1) The numbers plummet to zero while the panel shakes
+          scInner.classList.add('shaking');
+          scPlummet(cfgs, function(){
+            scInner.classList.remove('shaking');
+            // 2) Explosion: flash + shockwave + red-and-gold sparks,
+            //    and the panel flashes white-hot and bursts away
+            scShockwave(cx, cy, r);
+            scSparks(cx, cy, 85);
+            var burst = scInner.animate([
+              { transform:'scale(1)', opacity:1, filter:'brightness(1)' },
+              { transform:'scale(1.22)', opacity:1, filter:'brightness(2.4) saturate(1.6)', offset:.3 },
+              { transform:'scale(.15) rotate(7deg)', opacity:0, filter:'brightness(3)' }
+            ], { duration:300, easing:'cubic-bezier(.5,0,.8,.4)', fill:'forwards' });
+            // 3) Reform: sparkles gather in, the panel springs back
+            //    into place, and the numbers count up magically
+            setTimeout(function(){
+              scGather(cx, cy);
+              var back = scInner.animate([
+                { transform:'scale(.15) rotate(-7deg)', opacity:0 },
+                { transform:'scale(1.12) rotate(1.5deg)', opacity:1, offset:.55 },
+                { transform:'scale(.97) rotate(0deg)', opacity:1, offset:.78 },
+                { transform:'scale(1) rotate(0deg)', opacity:1 }
+              ], { duration:620, easing:'cubic-bezier(.25,.8,.35,1)', fill:'forwards' });
+              cfgs.forEach(function(c, i){
+                if(c.days > 0) setTimeout(function(){ animateCount(c, c.days); }, 140 + i * 130);
+              });
+              var finished = false;
+              var finish = function(){
+                if(finished) return;
+                finished = true;
+                if(burst) try{ burst.cancel(); }catch(e){}
+                if(back) try{ back.cancel(); }catch(e){}
+                scInner.style.transform = '';
+                scInner.style.opacity = '';
+                scInner.style.filter = '';
+                scBusy = false;
+              };
+              if(back) back.onfinish = function(){ setTimeout(finish, 60); };
+              setTimeout(finish, 1500); // safety net: always hand the panel back
+            }, 560);
+          });
+        }
+        if(scPanel){
+          // Hover with the mouse, tap/click on touch — both run it,
+          // and the guard in scBoom keeps a tap (which fires both)
+          // from ever double-running the sequence.
+          scPanel.addEventListener('mouseenter', scBoom);
+          scPanel.addEventListener('click', scBoom);
+        }
+
         // If there is no welcome overlay, start right away
         if(!document.getElementById('welcome')){ runCounters(); showGuide(); }
 
