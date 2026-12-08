@@ -4,11 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // Initial theme, set before first paint (no flash): use the visitor's
+      // saved choice from localStorage when one exists; otherwise follow
+      // the device setting (prefers-color-scheme) as before.
+      (function(){
+        var t = 'light', saved = null;
+        try{ saved = window.localStorage.getItem('exam-theme'); }catch(e){}
+        if(saved === 'dark' || saved === 'light'){ t = saved; }
+        else{ try{ if(window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; }catch(e){} }
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.style.colorScheme = t;
+      })();
+    </script>
     <link rel="icon" href="data:," />
     <title>انفوجرافيك الامتحانات</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
@@ -28,23 +41,21 @@
         --coral-soft:#fde3da;
         --shadow:0 10px 28px rgba(10,50,44,.10);
       }
-      @media (prefers-color-scheme: dark){
-        :root{
-          --bg:#0c1513;
-          --surface:#15211e;
-          --surface2:#1b2b27;
-          --ink:#edf4f1;
-          --muted:#a7bcb6;
-          --line:#2b403b;
-          --teal:#3ec2b1;
-          --teal-dark:#8fe0d3;
-          --teal-soft:#173a35;
-          --amber:#f2b63d;
-          --amber-soft:#3a2f14;
-          --coral:#ff7a52;
-          --coral-soft:#3d2018;
-          --shadow:0 10px 28px rgba(0,0,0,.35);
-        }
+      :root[data-theme="dark"]{
+        --bg:#0c1513;
+        --surface:#15211e;
+        --surface2:#1b2b27;
+        --ink:#edf4f1;
+        --muted:#a7bcb6;
+        --line:#2b403b;
+        --teal:#3ec2b1;
+        --teal-dark:#8fe0d3;
+        --teal-soft:#173a35;
+        --amber:#f2b63d;
+        --amber-soft:#3a2f14;
+        --coral:#ff7a52;
+        --coral-soft:#3d2018;
+        --shadow:0 10px 28px rgba(0,0,0,.35);
       }
       html{ scroll-behavior:smooth; }
       body{
@@ -59,60 +70,191 @@
       h1,h2,h3,.num,.date-big{ font-family:"Cairo", "IBM Plex Sans Arabic", sans-serif; }
       .wrap{ max-width:1060px; margin:0 auto; padding:20px 16px 56px; }
 
-      /* ---------- Header poster ---------- */
-      .poster{
-        background:var(--teal-dark);
-        color:#f2faf7;
-        border-radius:20px;
-        padding:30px 28px 26px;
+      /* ---------- Floating countdown circles ----------
+         No container: the oral and final circles float directly on the
+         page background and slowly orbit each other around a shared
+         centre, like two planets. The orbit is pure translation (the
+         content is never rotated), so the number, date and text inside
+         each circle stay upright the whole time. Like the flying papers,
+         this motion is deliberately NOT gated on prefers-reduced-motion:
+         the user's device reports reduced motion, which is exactly what
+         silently killed earlier effects he explicitly asked for. */
+      .orbit{
+        --circ:264px; --rx:172px; --ry:138px;
         position:relative;
-        overflow:hidden;
+        width:calc(var(--circ) + var(--rx) * 2);
+        height:calc(var(--circ) + var(--ry) * 2);
+        max-width:100%;
+        margin:6px auto 2px;
       }
-      @media (prefers-color-scheme: dark){ .poster{ background:#0a3d36; } }
-      .poster::after{
-        content:""; position:absolute; inset-inline-end:-70px; top:-70px;
-        width:230px; height:230px; border-radius:50%;
-        border:34px solid rgba(233,164,38,.28);
+      /* Cosmic colours: deep-space gradients with a soft glow, matching
+         the stars and planets behind the circles (no more gold / dark
+         green). The final circle is deep blue / indigo; the oral circle
+         is violet / indigo. */
+      .date-circle{
+        position:absolute; top:50%; left:50%;
+        width:var(--circ); aspect-ratio:1 / 1; border-radius:50%;
+        margin:calc(var(--circ) * -0.5) 0 0 calc(var(--circ) * -0.5);
+        display:flex; align-items:center; justify-content:center; text-align:center;
+        background:radial-gradient(circle at 32% 28%, #2e4a9e, #16235c 58%, #0a1030);
+        border:1.5px solid rgba(165,180,252,.45);
+        color:#eef2ff;
+        box-shadow:0 18px 38px rgba(10,16,48,.35), 0 0 34px rgba(59,80,196,.35), inset 0 0 34px rgba(99,102,241,.18);
+        transform:translate(var(--rx), 0);
+        animation:orbit-path 80s linear infinite;
+        will-change:transform;
+        z-index:1;
       }
-      .poster::before{
-        content:""; position:absolute; inset-inline-start:-40px; bottom:-90px;
-        width:170px; height:170px; border-radius:50%;
-        border:26px solid rgba(255,255,255,.07);
+      .date-circle.oral{
+        background:radial-gradient(circle at 32% 28%, #7c3aed, #4c1d95 55%, #1e1040);
+        border-color:rgba(196,181,253,.5);
+        box-shadow:0 18px 38px rgba(24,8,54,.38), 0 0 34px rgba(124,58,237,.38), inset 0 0 34px rgba(167,139,250,.20);
       }
-      .poster > *{ position:relative; z-index:1; }
-      .poster h1{ margin:0 0 6px; font-size:clamp(30px,6vw,46px); font-weight:900; line-height:1.25; }
-      .poster .sub{ margin:0; font-size:clamp(15px,2.6vw,18px); color:#cfe8e1; max-width:34em; }
-      .dates{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:24px; }
-      .date-card{
-        background:rgba(255,255,255,.08);
-        border:1.5px solid rgba(255,255,255,.22);
-        border-radius:14px; padding:16px 18px;
+      :root[data-theme="dark"] .date-circle{ box-shadow:0 18px 38px rgba(0,0,0,.5), 0 0 38px rgba(59,80,196,.45), inset 0 0 34px rgba(99,102,241,.22); }
+      :root[data-theme="dark"] .date-circle.oral{ box-shadow:0 18px 38px rgba(0,0,0,.5), 0 0 38px rgba(124,58,237,.5), inset 0 0 34px rgba(167,139,250,.24); }
+      /* The final circle runs half a revolution behind the oral one, so
+         the two always stay on opposite sides of the shared centre */
+      .date-circle.b{ transform:translate(calc(var(--rx) * -1), 0); animation-delay:-40s; }
+      @keyframes orbit-path{
+        0%{ transform:translate(var(--rx), 0); }
+        6.25%{ transform:translate(calc(var(--rx) * .9239), calc(var(--ry) * .3827)); }
+        12.5%{ transform:translate(calc(var(--rx) * .7071), calc(var(--ry) * .7071)); }
+        18.75%{ transform:translate(calc(var(--rx) * .3827), calc(var(--ry) * .9239)); }
+        25%{ transform:translate(0, var(--ry)); }
+        31.25%{ transform:translate(calc(var(--rx) * -.3827), calc(var(--ry) * .9239)); }
+        37.5%{ transform:translate(calc(var(--rx) * -.7071), calc(var(--ry) * .7071)); }
+        43.75%{ transform:translate(calc(var(--rx) * -.9239), calc(var(--ry) * .3827)); }
+        50%{ transform:translate(calc(var(--rx) * -1), 0); }
+        56.25%{ transform:translate(calc(var(--rx) * -.9239), calc(var(--ry) * -.3827)); }
+        62.5%{ transform:translate(calc(var(--rx) * -.7071), calc(var(--ry) * -.7071)); }
+        68.75%{ transform:translate(calc(var(--rx) * -.3827), calc(var(--ry) * -.9239)); }
+        75%{ transform:translate(0, calc(var(--ry) * -1)); }
+        81.25%{ transform:translate(calc(var(--rx) * .3827), calc(var(--ry) * -.9239)); }
+        87.5%{ transform:translate(calc(var(--rx) * .7071), calc(var(--ry) * -.7071)); }
+        93.75%{ transform:translate(calc(var(--rx) * .9239), calc(var(--ry) * -.3827)); }
+        100%{ transform:translate(var(--rx), 0); }
       }
-      .date-card.urgent{ background:var(--amber); border-color:var(--amber); color:#241a02; }
-      .date-card .lbl{ font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; }
-      .date-card .date-big{ font-size:clamp(34px,6vw,46px); font-weight:900; line-height:1.15; margin:2px 0; }
-      .date-card .when{ font-size:14.5px; opacity:.92; }
-      .countdown{ font-weight:800; font-size:15px; margin-top:6px; display:inline-block; background:rgba(0,0,0,.16); padding:2px 12px; border-radius:999px; }
-      .date-card:not(.urgent) .countdown{ background:rgba(255,255,255,.14); }
+      /* Inside each circle there is only the exam word and its date —
+         the days-remaining counter now lives in the fixed red panel at
+         the side of the page (see .side-counter below). */
+      .circle-inner{ position:relative; display:flex; flex-direction:column; align-items:center; padding:0 26px; }
+      /* The exam word is now English — ORAL / FINAL — set in a classic
+         academic serif (Playfair Display, the kind of lettering
+         universities use), large and grand; the date stays under it,
+         unchanged. */
+      .circle-word{
+        font-family:"Playfair Display", "Times New Roman", Georgia, serif;
+        direction:ltr; unicode-bidi:isolate;
+        font-size:clamp(40px, 11vw, 58px); font-weight:900; line-height:1.15;
+        letter-spacing:.05em;
+        text-shadow:0 2px 18px rgba(0,0,0,.35);
+      }
+      .circle-sep{ width:46px; height:2.5px; border-radius:2px; background:currentColor; opacity:.35; margin:12px 0 8px; }
+      .date-circle .date-big{ font-size:clamp(30px, 7vw, 40px); font-weight:900; line-height:1.2; }
+      .date-circle .when{ font-size:16px; font-weight:700; opacity:.92; }
+      @keyframes count-pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
 
-      /* ---------- Timeline ---------- */
-      .timeline{ margin:22px 4px 4px; }
-      .tl-track{ position:relative; height:8px; background:var(--surface2); border-radius:99px; margin:34px 58px 8px; }
-      .tl-fill{ position:absolute; inset-inline-start:0; top:0; bottom:0; width:0%; background:var(--teal); border-radius:99px; transition:width .8s ease; }
-      .tl-dot{ position:absolute; top:50%; transform:translate(50%,-50%); width:20px; height:20px; border-radius:50%; background:var(--surface); border:4px solid var(--teal); }
-      [dir="rtl"] .tl-dot{ transform:translate(-50%,-50%); }
-      .tl-dot.amber{ border-color:var(--amber); }
-      .tl-dot.coral{ border-color:var(--coral); }
-      .tl-dot span{ position:absolute; bottom:26px; inset-inline-start:50%; transform:translateX(50%); white-space:nowrap; font-size:13px; font-weight:700; color:var(--muted); }
-      [dir="rtl"] .tl-dot span{ transform:translateX(-50%); }
-      /* End dot: align the label to the dot's outer edge so it grows inward, never off-screen */
-      .timeline .tl-dot.end span{ inset-inline-start:auto; inset-inline-end:0; transform:none; }
-      .tl-cap{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:26px; }
+      /* ---------- Space backdrop for the orbit area ----------
+         The orbit area reads as outer space: a soft nebula tint, small
+         coloured planets (one ringed, like Saturn) drifting gently, and
+         twinkling stars (generated by the script at the end of the body).
+         Everything lives in .space-bg at z-index 0, strictly BEHIND the
+         two circles (z-index 1), so it never covers a circle or its text.
+         Star/planet colours are chosen to read on both the light page
+         background and the dark one. Like the orbit motion itself, the
+         twinkle/float are deliberately NOT gated on
+         prefers-reduced-motion: the user's device reports reduced
+         motion, which is exactly what silently killed earlier effects
+         he explicitly asked for. */
+      .space-bg{
+        position:absolute; inset:0; z-index:0; pointer-events:none;
+        background:radial-gradient(ellipse 62% 54% at 50% 50%, rgba(99,102,241,.10), rgba(99,102,241,0) 70%);
+      }
+      :root[data-theme="dark"] .space-bg{
+        background:radial-gradient(ellipse 62% 54% at 50% 50%, rgba(99,102,241,.18), rgba(99,102,241,0) 70%);
+      }
+      .space-star{ position:absolute; border-radius:50%; animation:star-twinkle 3s ease-in-out infinite; }
+      .space-star.tone-gold{ background:#cf9412; box-shadow:0 0 6px rgba(207,148,18,.55); }
+      .space-star.tone-teal{ background:#0f766e; box-shadow:0 0 6px rgba(15,118,110,.50); }
+      .space-star.tone-coral{ background:#d9481f; box-shadow:0 0 6px rgba(217,72,31,.50); }
+      :root[data-theme="dark"] .space-star.tone-gold{ background:#ffd968; box-shadow:0 0 8px rgba(255,217,104,.85); }
+      :root[data-theme="dark"] .space-star.tone-teal{ background:#5eead4; box-shadow:0 0 8px rgba(94,234,212,.85); }
+      :root[data-theme="dark"] .space-star.tone-coral{ background:#ffb59d; box-shadow:0 0 8px rgba(255,181,157,.85); }
+      @keyframes star-twinkle{
+        0%,100%{ opacity:.25; transform:scale(.8); }
+        50%{ opacity:1; transform:scale(1.15); }
+      }
+      .planet{ position:absolute; border-radius:50%; animation:planet-float 7s ease-in-out infinite; }
+      .planet-saturn{
+        width:36px; height:36px; top:4%; inset-inline-start:4%;
+        background:radial-gradient(circle at 34% 32%, #ffe9bb, #f2b63d 55%, #c07f10);
+        box-shadow:0 0 14px rgba(242,182,61,.35);
+      }
+      .planet-saturn::after{
+        content:""; position:absolute; left:50%; top:50%;
+        width:62px; height:17px; border:3px solid rgba(233,164,38,.8); border-radius:50%;
+        transform:translate(-50%,-50%) rotate(-16deg);
+      }
+      .planet-venus{
+        width:24px; height:24px; bottom:9%; inset-inline-start:8%; animation-duration:8s;
+        background:radial-gradient(circle at 34% 32%, #e6dcff, #a78bda 55%, #6d4fc2);
+        box-shadow:0 0 12px rgba(167,139,218,.35);
+      }
+      .planet-neptune{
+        width:21px; height:21px; bottom:6%; inset-inline-end:5%; animation-duration:9s;
+        background:radial-gradient(circle at 34% 32%, #b7f0e6, #3ec2b1 55%, #0d6e63);
+        box-shadow:0 0 12px rgba(62,194,177,.35);
+      }
+      .planet-mars{
+        width:15px; height:15px; top:9%; inset-inline-end:9%; animation-duration:6s;
+        background:radial-gradient(circle at 34% 32%, #ffc9b0, #ff7a52 55%, #c23a12);
+        box-shadow:0 0 10px rgba(255,122,82,.35);
+      }
+      @keyframes planet-float{
+        0%,100%{ transform:translateY(0); }
+        50%{ transform:translateY(-6px); }
+      }
+      @media (max-width:720px){
+        .planet-saturn{ width:27px; height:27px; }
+        .planet-saturn::after{ width:47px; height:13px; border-width:2.5px; }
+        .planet-venus{ width:18px; height:18px; }
+        .planet-neptune{ width:16px; height:16px; }
+        .planet-mars{ width:12px; height:12px; }
+      }
+
+      /* ---------- Fixed side countdown panel (always red) ----------
+         The days-remaining counters live outside the circles now, in a
+         fixed red panel pinned to the side of the page: it stays
+         visible while scrolling, is red for both the oral and the
+         final, and its numbers are computed from the real date so they
+         update on their own every day. */
+      .side-counter{
+        position:fixed; z-index:120;
+        top:50%; inset-inline-end:10px; transform:translateY(-50%);
+        background:linear-gradient(160deg, #e0341f, #a81e0c);
+        color:#fff; border-radius:16px; padding:12px 10px;
+        box-shadow:0 14px 30px rgba(168,30,12,.40), inset 0 0 0 2px rgba(255,255,255,.25);
+        text-align:center; min-width:88px;
+      }
+      .sc-item{ display:flex; flex-direction:column; align-items:center; }
+      .sc-name{ font-family:"Cairo",sans-serif; font-weight:800; font-size:14.5px; }
+      .sc-num{ font-family:"Cairo",sans-serif; font-weight:900; font-size:34px; line-height:1.15; }
+      .sc-num.pop{ animation:count-pop .5s ease; }
+      .sc-num.sc-msg{ font-size:17px; }
+      .sc-cap{ font-size:11.5px; font-weight:700; opacity:.92; }
+      .sc-div{ height:1.5px; background:rgba(255,255,255,.35); margin:9px 4px; border-radius:2px; }
+      @media (max-width:720px){
+        .side-counter{ inset-inline-end:6px; padding:9px 7px; min-width:70px; border-radius:13px; }
+        .sc-name{ font-size:12.5px; }
+        .sc-num{ font-size:26px; }
+        .sc-cap{ font-size:10.5px; }
+        .sc-div{ margin:7px 3px; }
+      }
 
       /* ---------- Oral schedule ---------- */
       .sched{ margin-top:26px; background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
       .sched-head{ background:var(--teal-dark); color:#f2faf7; padding:18px 22px 16px; }
-      @media (prefers-color-scheme: dark){ .sched-head{ background:#0a3d36; } }
+      :root[data-theme="dark"] .sched-head{ background:#0a3d36; }
       .sched-head h2{ margin:0 0 4px; font-size:23px; font-weight:900; }
       .sched-head .uni{ margin:0; font-size:14.5px; color:#cfe8e1; font-weight:600; }
       .sched-meta{ display:flex; flex-wrap:wrap; gap:8px; padding:14px 20px 4px; }
@@ -127,7 +269,7 @@
         background:var(--teal); color:#fff; font-family:"Cairo",sans-serif; font-weight:800; font-size:15px;
         padding:10px 12px; text-align:start; border-bottom:3px solid var(--amber);
       }
-      @media (prefers-color-scheme: dark){ .sched-table th{ color:#06231f; } }
+      :root[data-theme="dark"] .sched-table th{ color:#06231f; }
       .sched-table th:first-child{ border-start-start-radius:10px; }
       .sched-table th:last-child{ border-start-end-radius:10px; }
       .sched-table td{ padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -139,7 +281,7 @@
         background:var(--amber-soft); color:#8a5d00; border:1.5px solid var(--amber);
         padding:2px 12px; border-radius:999px;
       }
-      @media (prefers-color-scheme: dark){ .time-badge{ color:var(--amber); } }
+      :root[data-theme="dark"] .time-badge{ color:var(--amber); }
       .place-badge{
         display:inline-block; white-space:nowrap; font-weight:800; font-size:13.5px;
         background:var(--teal-soft); color:var(--teal-dark); padding:2px 12px; border-radius:999px;
@@ -179,15 +321,91 @@
         border-radius:999px; padding:6px 18px; min-height:40px;
       }
       .fbtn[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
-      @media (prefers-color-scheme: dark){ .fbtn[aria-pressed="true"]{ color:#06231f; } }
+      :root[data-theme="dark"] .fbtn[aria-pressed="true"]{ color:#06231f; }
       .fbtn[aria-expanded="true"]{ background:var(--teal); border-color:var(--teal); color:#fff; }
-      @media (prefers-color-scheme: dark){ .fbtn[aria-expanded="true"]{ color:#06231f; } }
+      :root[data-theme="dark"] .fbtn[aria-expanded="true"]{ color:#06231f; }
       .sched-toggle{ display:inline-flex; align-items:center; gap:7px; }
       .new-badge{
         background:var(--coral); color:#fff; font-size:11.5px; font-weight:800; line-height:1.6;
         padding:1px 9px; border-radius:999px;
       }
       .sched[hidden]{ display:none; }
+
+      /* ---------- Search ----------
+         A real, working search sitting right above the filter bar: a
+         text field, a "بحث" button and a clear (×) button. Typing
+         filters live (and the button / Enter run it too): it searches
+         every card plus the FAQ — doctor names, subjects,
+         oral/final/sheet topics, page numbers and dates, in Arabic or
+         English (digits match in both ٥٢ and 52 forms). The oral
+         schedule table is completely outside the search: it is never
+         searched, shown, hidden or highlighted by it, and stays
+         exactly as its own toggle button left it. Matching units stay
+         visible with an amber outline and every matched word is
+         highlighted with <mark>; the rest are hidden. Clearing
+         restores everything exactly as it was. Colours come from the
+         theme variables, so it works in light and dark mode, and the
+         bar wraps cleanly on phones. */
+      .searchbar{ display:flex; gap:8px; align-items:stretch; margin:24px 0 0; }
+      .searchbar + .filterbar{ margin-top:12px; }
+      .search-field{ position:relative; flex:1 1 auto; min-width:0; display:flex; align-items:center; }
+      .search-field .s-icon{
+        position:absolute; inset-inline-start:14px; width:19px; height:19px;
+        color:var(--muted); pointer-events:none; flex:none;
+      }
+      #search-input{
+        width:100%; font-family:inherit; font-size:15.5px; color:var(--ink);
+        background:var(--surface); border:1.5px solid var(--line); border-radius:999px;
+        padding:10px 16px; padding-inline-start:42px; padding-inline-end:42px;
+        min-height:46px;
+      }
+      #search-input::placeholder{ color:var(--muted); }
+      #search-input:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 3px var(--teal-soft); }
+      .search-clear{
+        position:absolute; inset-inline-end:7px; top:50%; transform:translateY(-50%);
+        width:30px; height:30px; min-height:30px; border-radius:50%; border:none; cursor:pointer;
+        background:var(--surface2); color:var(--ink); font-size:15px; line-height:1;
+        display:flex; align-items:center; justify-content:center; font-family:inherit; padding:0;
+      }
+      .search-clear:hover{ background:var(--coral-soft); color:var(--coral); }
+      .search-clear[hidden]{ display:none; }
+      .search-btn{
+        font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; flex:none;
+        border:none; border-radius:999px; padding:8px 26px; min-height:46px;
+        background:var(--teal); color:#fff;
+        display:inline-flex; align-items:center; gap:7px;
+        transition:transform .15s ease;
+      }
+      :root[data-theme="dark"] .search-btn{ color:#06231f; }
+      .search-btn .s-icon{ width:17px; height:17px; }
+      .search-btn:active{ transform:scale(.97); }
+      .search-status{ margin:12px 2px 0; font-size:14px; font-weight:700; color:var(--teal-dark); }
+      .search-status[hidden]{ display:none; }
+      .no-results{
+        margin-top:14px; background:var(--surface); border:1.5px dashed var(--line);
+        border-radius:16px; padding:22px 18px; text-align:center; box-shadow:var(--shadow);
+      }
+      .no-results[hidden]{ display:none; }
+      .no-results .nr-title{
+        margin:0 0 4px; font-family:"Cairo", "IBM Plex Sans Arabic", sans-serif;
+        font-size:20px; font-weight:900; color:var(--coral);
+      }
+      .no-results .nr-hint{ margin:0; font-size:14.5px; color:var(--muted); }
+      .nr-clear{
+        font-family:inherit; font-size:14px; font-weight:800; cursor:pointer;
+        border:1.5px solid var(--teal); background:var(--teal-soft); color:var(--teal-dark);
+        border-radius:999px; padding:7px 20px; min-height:40px; margin-top:12px;
+      }
+      .nr-clear:active{ transform:scale(.97); }
+      .search-hide{ display:none !important; }
+      .search-match{ outline:2.5px solid var(--amber); outline-offset:2px; }
+      mark.search-hit{
+        background:var(--amber); color:#241a02; border-radius:3px; padding:0 1.5px;
+      }
+      @media (max-width:480px){
+        .search-btn{ padding:8px 18px; }
+        #search-input{ font-size:15px; }
+      }
 
       /* ---------- Cards ---------- */
       .grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
@@ -222,7 +440,7 @@
         flex:none; font-size:12.5px; font-weight:800; padding:2px 11px; border-radius:999px; margin-top:2px;
       }
       .tag-oral .tag, .tag.oral{ background:var(--amber-soft); color:#8a5d00; }
-      @media (prefers-color-scheme: dark){ .tag-oral .tag{ color:var(--amber); } }
+      :root[data-theme="dark"] .tag-oral .tag{ color:var(--amber); }
       .tag-final .tag{ background:var(--teal-soft); color:var(--teal-dark); }
       .tag-sheet .tag{ background:var(--coral-soft); color:var(--coral); }
       .row p{ margin:0; font-size:15px; }
@@ -251,6 +469,10 @@
         font-size:14px; background:var(--amber-soft); border-radius:10px; padding:9px 13px; margin:0;
       }
       .note b{ font-weight:800; }
+      /* syllabus topics row + example lists inside a card */
+      .tag-topics .tag{ background:var(--teal-soft); color:var(--teal-dark); }
+      .topics-list{ margin:4px 0 0; padding-inline-start:20px; font-size:15px; }
+      .topics-list li{ margin:2px 0; }
 
       /* ---------- Start section ---------- */
       .start{ margin-top:30px; }
@@ -267,69 +489,35 @@
       .option p{ margin:0; font-size:14.5px; color:var(--ink); }
       .option .en{ direction:ltr; unicode-bidi:embed; font-weight:700; }
 
-      /* ---------- Progress & fun bits ---------- */
-      .progress{
-        margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:16px;
-        padding:16px 20px; box-shadow:var(--shadow);
-        display:flex; align-items:center; gap:16px; flex-wrap:wrap;
-      }
-      .progress .p-txt{ flex:1; min-width:200px; }
-      .progress .p-txt b{ font-size:16.5px; }
-      .progress .p-txt span{ display:block; color:var(--muted); font-size:13.5px; }
-      .p-track{ flex:2; min-width:180px; height:14px; background:var(--surface2); border-radius:99px; overflow:hidden; }
-      .p-fill{ height:100%; width:0%; background:var(--teal); border-radius:99px; transition:width .5s ease; }
-      .p-pct{ font-family:"Cairo",sans-serif; font-weight:900; font-size:22px; color:var(--teal-dark); min-width:64px; text-align:center; }
+      /* ---------- Fun bits ---------- */
       .card{ transition:transform .18s ease, border-color .18s ease; }
       @media (hover:hover){ .card:hover{ transform:translateY(-3px); } }
-      .card.done{ border-color:var(--teal); }
-      .card.done .avatar{ background:var(--teal); color:#fff; }
-      @media (prefers-color-scheme: dark){ .card.done .avatar{ color:#06231f; } }
-      .checks{
-        display:flex; flex-direction:column; gap:8px;
-        border-top:1px dashed var(--line); padding-top:12px; margin-top:2px;
-      }
-      .checks-label{ font-size:13px; font-weight:800; color:var(--muted); }
-      .check-btn{
-        font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-        display:flex; align-items:center; gap:10px; text-align:start;
-        border:1.5px solid var(--line); background:var(--bg); color:var(--ink);
-        border-radius:10px; padding:8px 12px; min-height:42px; width:100%;
-        transition:background .2s ease, color .2s ease, border-color .2s ease;
-      }
-      .check-btn:active{ transform:scale(.98); }
-      .check-btn .box{
-        flex:none; width:22px; height:22px; border-radius:6px;
-        border:2px solid var(--muted); background:var(--surface);
-        display:flex; align-items:center; justify-content:center;
-        font-size:14px; line-height:1; color:transparent; font-weight:900;
-        transition:background .2s ease, border-color .2s ease, color .2s ease;
-      }
-      .check-btn[aria-pressed="true"]{ border-color:var(--teal); background:var(--teal-soft); color:var(--teal-dark); }
-      .check-btn[aria-pressed="true"] .box{ background:var(--teal); border-color:var(--teal); color:#fff; }
-      @media (prefers-color-scheme: dark){
-        .check-btn[aria-pressed="true"] .box{ color:#06231f; }
-      }
-      .check-btn .task-txt{ flex:1; }
-      .check-btn[aria-pressed="true"] .task-txt{ text-decoration:line-through; text-decoration-thickness:1.5px; text-underline-offset:3px; opacity:.85; }
       .copy-btn{
         font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer;
         border:none; background:var(--teal); color:#fff;
         border-radius:999px; padding:9px 22px; min-height:44px; margin-top:14px;
       }
-      @media (prefers-color-scheme: dark){ .copy-btn{ color:#06231f; } }
+      :root[data-theme="dark"] .copy-btn{ color:#06231f; }
       .copy-btn:active{ transform:scale(.97); }
-      .confetti{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
-      .confetti i{
-        position:absolute; top:-16px; width:10px; height:14px; border-radius:2px;
-        animation:fall 1.6s ease-in forwards;
-      }
-      @keyframes fall{
-        to{ transform:translateY(105vh) rotate(560deg); opacity:.85; }
-      }
       @media (prefers-reduced-motion: reduce){
         .card{ transition:none; }
-        .p-fill{ transition:none; }
-        .confetti i{ animation:none; display:none; }
+      }
+
+      /* ---------- Flying papers (on pressing "ابدأ") ---------- */
+      .paper-fly{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:300; }
+      .paper-fly .paper{
+        position:absolute; top:0; left:0; display:block;
+        background-color:#fdfdf8;
+        background-image:
+          linear-gradient(rgba(217,72,31,.5), rgba(217,72,31,.5)),
+          repeating-linear-gradient(to bottom, rgba(18,33,30,.16) 0 1.5px, transparent 1.5px 9px);
+        background-size:64% 3px, 76% 62%;
+        background-position:18% 9px, 12% 20px;
+        background-repeat:no-repeat;
+        border:1px solid rgba(18,33,30,.20);
+        border-radius:3px;
+        box-shadow:0 10px 22px rgba(0,0,0,.24);
+        will-change:transform, opacity;
       }
 
       /* ---------- Summary strip ---------- */
@@ -371,7 +559,7 @@
         box-shadow:0 24px 60px rgba(0,0,0,.35);
         animation:welcome-in .45s ease both;
       }
-      @media (prefers-color-scheme: dark){ .welcome-card{ background:#0a3d36; } }
+      :root[data-theme="dark"] .welcome-card{ background:#0a3d36; }
       .welcome-card::after{
         content:""; position:absolute; inset-inline-end:-60px; top:-60px;
         width:190px; height:190px; border-radius:50%;
@@ -426,6 +614,187 @@
         .welcome-start{ transition:none; }
       }
 
+      /* ---------- Theme toggle (dark / light) ---------- */
+      .theme-toggle{
+        position:fixed; z-index:260;
+        top:max(14px, env(safe-area-inset-top, 0px)); left:14px;
+        display:inline-flex; align-items:center; gap:9px;
+        font-family:inherit; font-size:14.5px; font-weight:800; cursor:pointer;
+        border:none; border-radius:999px; padding:7px 9px 7px 16px;
+        background:linear-gradient(135deg, #0f7668, #084c44);
+        color:#f2faf7;
+        box-shadow:0 10px 26px rgba(4,40,35,.35), 0 0 0 3px rgba(233,164,38,.35);
+        transition:transform .18s ease, box-shadow .25s ease;
+      }
+      :root[data-theme="dark"] .theme-toggle{
+        background:linear-gradient(135deg, #f6c453, #e9a426);
+        color:#241a02;
+        box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 0 3px rgba(242,182,61,.30);
+      }
+      .theme-toggle:hover{ transform:translateY(-2px); }
+      .theme-toggle:active{ transform:scale(.95); }
+      /* Gentle attention pulse until the button is used once */
+      .theme-toggle::after{
+        content:""; position:absolute; inset:-5px; border-radius:999px;
+        border:2px solid var(--amber); opacity:0; pointer-events:none;
+        animation:tt-pulse 2.4s ease-out infinite;
+      }
+      @keyframes tt-pulse{
+        0%{ transform:scale(.95); opacity:.6; }
+        70%{ transform:scale(1.14); opacity:0; }
+        100%{ transform:scale(1.14); opacity:0; }
+      }
+      .theme-toggle.seen::after{ animation:none; display:none; }
+      .tt-knob{
+        position:relative; flex:none; width:31px; height:31px; border-radius:50%;
+        background:#e9a426; color:#241a02;
+        display:flex; align-items:center; justify-content:center; overflow:hidden;
+      }
+      :root[data-theme="dark"] .tt-knob{ background:#084c44; color:#f6c453; }
+      /* The knob icons move like the bodies in the sky: the incoming
+         icon drops in from above the knob (from behind the top), the
+         outgoing one slips back up out of it (the full-screen descent
+         plays on top of this — see .sky-stage). */
+      .tt-knob .ic{
+        position:absolute; width:19px; height:19px;
+        transition:transform .6s cubic-bezier(.45,.05,.3,1.15), opacity .3s ease;
+      }
+      .tt-knob .ic-moon{ transform:translateY(0) scale(1); opacity:1; }
+      .tt-knob .ic-sun{ transform:translateY(-135%) scale(.55); opacity:0; }
+      :root[data-theme="dark"] .tt-knob .ic-moon{ transform:translateY(-135%) scale(.55); opacity:0; }
+      :root[data-theme="dark"] .tt-knob .ic-sun{ transform:translateY(0) scale(1); opacity:1; }
+      .tt-label{ line-height:1; padding-bottom:2px; }
+      /* Smooth color cross-fade across the page while the theme flips */
+      html.theming body, html.theming .date-circle, html.theming .card, html.theming .row,
+      html.theming .sched, html.theming .sched-head, html.theming .faq, html.theming .summary,
+      html.theming .option, html.theming .fbtn, html.theming .bignum,
+      html.theming .chip, html.theming .welcome-card{
+        transition:background-color .35s ease, color .35s ease, border-color .35s ease;
+      }
+      @media (max-width:480px){
+        .theme-toggle{ font-size:13.5px; padding:6px 8px 6px 13px; }
+        .tt-knob{ width:28px; height:28px; }
+        .tt-knob .ic{ width:17px; height:17px; }
+      }
+
+      /* ---------- Celestial switch animation (descent from above) ----------
+         A full-screen stage that plays on every theme toggle, driven by
+         the script (Web Animations): the bodies come from behind the top
+         of the sky — switching to LIGHT sends a glowing sun descending
+         from behind the top edge down into place; switching to DARK
+         sends the sun slipping back up out of the top while a glowing
+         crescent moon descends from behind the top into its place. The
+         theme itself flips at the same moment, so the page changes with
+         the motion. The stage
+         sits above the content (and the welcome overlay) but below the
+         toggle button, and never takes clicks. Like the flying papers
+         and the orbit, this motion is deliberately NOT gated on
+         prefers-reduced-motion: the user's device reports reduced
+         motion, which is exactly what silently killed earlier effects
+         he explicitly asked for. */
+      .sky-stage{ position:fixed; inset:0; z-index:250; pointer-events:none; overflow:hidden; }
+      .sky-sun{
+        position:absolute; left:50%; top:0;
+        width:118px; height:118px; margin-left:-59px; border-radius:50%;
+        background:radial-gradient(circle at 42% 38%, #fffbe8, #ffe082 42%, #ffb52e 72%, #f28c13);
+        box-shadow:0 0 60px 18px rgba(255,183,46,.55), 0 0 150px 64px rgba(255,150,30,.28);
+        opacity:0; will-change:transform, opacity;
+      }
+      .sky-sun::before{
+        content:""; position:absolute; inset:-48%; border-radius:50%;
+        background:repeating-conic-gradient(from 0deg, rgba(255,190,60,.38) 0deg 9deg, rgba(255,190,60,0) 9deg 22deg);
+        -webkit-mask:radial-gradient(circle, transparent 51%, #000 52%, #000 76%, transparent 77%);
+        mask:radial-gradient(circle, transparent 51%, #000 52%, #000 76%, transparent 77%);
+        animation:sky-rays 14s linear infinite;
+      }
+      @keyframes sky-rays{ to{ transform:rotate(360deg); } }
+      .sky-moon{
+        position:absolute; left:50%; top:0;
+        width:104px; height:104px; margin-left:-52px;
+        fill:#f6f1dc;
+        filter:drop-shadow(0 0 22px rgba(240,235,200,.75)) drop-shadow(0 0 64px rgba(190,200,255,.35));
+        opacity:0; will-change:transform, opacity;
+      }
+      @media (max-width:640px){
+        .sky-sun{ width:88px; height:88px; margin-left:-44px; }
+        .sky-moon{ width:78px; height:78px; margin-left:-39px; }
+      }
+
+      /* ---------- Magic guide: a little wizard running down the side ----------
+         A small wizard (hand-drawn SVG, see #magic-guide in the body)
+         who appears after "ابدأ" and keeps dashing downward along the
+         side of the page with a trail of magic sparkles behind him, to
+         make visitors curious to scroll to the end. His vertical spot
+         also drifts further down as the page scrolls, he fades away
+         near the bottom of the page, and tapping him smooth-scrolls to
+         the next section. He sits on the inline-start edge (the right
+         side in this RTL page), opposite the red side counter, small
+         enough not to cover content, and his gold/violet colours read
+         on both themes. Like the other effects the user asked for, the
+         motion is deliberately NOT gated on prefers-reduced-motion:
+         his device reports reduced motion, which is exactly what
+         silently killed earlier effects he explicitly requested. */
+      .magic-guide{
+        position:fixed; z-index:150; top:0; inset-inline-start:10px;
+        width:66px; pointer-events:none;
+        transition:opacity .5s ease;
+      }
+      /* He is rendered from page load but lives UNDER the welcome
+         overlay (z-index 200), so the visitor first sees him the
+         moment "ابدأ" lifts the overlay; his button only takes clicks
+         once .show is added (see showGuide in the script). Near the
+         bottom of the page .gone fades him away. */
+      .magic-guide.gone{ opacity:0; visibility:hidden; transition:opacity .5s ease, visibility 0s linear .5s; }
+      .mg-pos{ position:absolute; top:0; inset-inline-start:0; will-change:transform; }
+      /* The dash loop: he runs down ~58px, lands for a beat, then hops
+         quickly back up to run again — an endless little run downward.
+         No opacity in the loop, so he never blinks out of existence. */
+      .mg-dash{ animation:mg-dash 2.8s ease-in-out infinite; }
+      .magic-guide:hover .mg-dash{ animation-play-state:paused; }
+      @keyframes mg-dash{
+        0%{ transform:translateY(0); }
+        55%{ transform:translateY(58px); }
+        68%{ transform:translateY(58px); }
+        80%{ transform:translateY(0); }
+        100%{ transform:translateY(0); }
+      }
+      .mg-btn{
+        pointer-events:none; display:block; width:100%;
+        background:none; border:none; padding:0; cursor:pointer; font-family:inherit;
+      }
+      .magic-guide.show .mg-btn{ pointer-events:auto; }
+      .mg-btn:focus-visible{ outline:2.5px solid var(--amber); outline-offset:3px; border-radius:12px; }
+      /* The playful running wobble: a quick tilt-and-bob, like hurried
+         little steps */
+      .mg-bob{ display:block; animation:mg-bob .45s ease-in-out infinite alternate; transform-origin:50% 55%; }
+      .mg-bob svg{
+        display:block; width:100%; height:auto;
+        filter:drop-shadow(0 6px 10px rgba(76,29,149,.30)) drop-shadow(0 0 12px rgba(167,139,250,.45));
+      }
+      @keyframes mg-bob{
+        from{ transform:rotate(-4.5deg) translateY(0); }
+        to{ transform:rotate(4.5deg) translateY(-3.5px); }
+      }
+      .mg-chev{
+        display:block; width:20px; height:20px; margin:1px auto 0; color:var(--amber);
+        animation:mg-chev 1.15s ease-in-out infinite;
+      }
+      @keyframes mg-chev{
+        0%,100%{ transform:translateY(0); opacity:.5; }
+        50%{ transform:translateY(4px); opacity:1; }
+      }
+      /* Sparkle trail particles (spawned by the script behind the
+         wizard; they float up and fade as he runs down) */
+      .mg-spark{
+        position:fixed; z-index:149; pointer-events:none;
+        clip-path:polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+        will-change:transform, opacity;
+      }
+      @media (max-width:720px){
+        .magic-guide{ width:52px; inset-inline-start:6px; }
+        .mg-chev{ width:16px; height:16px; }
+      }
+
       footer{ text-align:center; color:var(--muted); font-size:13.5px; margin-top:30px; }
       footer .copyright{ margin-top:8px; font-size:13px; font-weight:600; color:var(--teal-dark); letter-spacing:.02em; }
 
@@ -437,31 +806,30 @@
         .wrap{ padding:18px 14px 48px; }
         .grid{ gap:12px; }
         .card{ padding:17px 16px 14px; }
-        .poster{ padding:26px 22px 22px; }
       }
       @media (max-width:720px){
         .grid{ grid-template-columns:1fr; }
         .card.wide{ grid-column:auto; }
+        /* Orbit shrinks with the screen; the vertical radius always keeps
+           the two circles from overlapping at their closest pass */
+        .orbit{ --circ:min(264px, 49vw); --rx:min(170px, 22vw); --ry:calc(var(--circ) * .5 + 6px); }
+        .circle-inner{ padding:0 14px; }
+        .circle-word{ font-size:clamp(30px, 10.5vw, 44px); }
+        .date-circle .date-big{ font-size:clamp(23px, 6.4vw, 30px); }
+        .date-circle .when{ font-size:13.5px; }
+        .circle-sep{ margin:8px 0 6px; }
       }
       @media (max-width:640px){
-        .dates{ grid-template-columns:1fr; }
         .grid{ grid-template-columns:1fr; }
         .start-grid{ grid-template-columns:1fr; }
         .summary ul{ grid-template-columns:1fr; }
-        .poster{ padding:24px 18px 20px; }
         .wrap{ padding:14px 12px 44px; }
-        /* keep the timeline end labels inside the screen */
-        .tl-track{ margin-inline:54px; }
-        .tl-dot span{ font-size:12px; }
-        .progress{ padding:14px 16px; gap:10px; }
-        .p-track{ min-width:140px; }
         .marks .bar{ font-size:12px; }
         .marks .legend{ flex-direction:column; gap:2px; }
       }
       /* ---------- Responsive: very small phones ---------- */
       @media (max-width:400px){
-        .poster{ padding:20px 14px 18px; border-radius:16px; }
-        .date-card{ padding:13px 14px; }
+        .circle-inner{ padding:0 10px; }
         .card{ padding:15px 13px 13px; border-radius:14px; }
         .card-head h2{ font-size:19px; }
         .avatar{ width:46px; height:46px; border-radius:12px; font-size:18px; }
@@ -469,19 +837,96 @@
         .row p{ font-size:14.5px; }
         .bignum{ min-width:72px; padding:5px 10px; }
         .bignum .num{ font-size:21px; }
-        .check-btn{ font-size:14px; padding:7px 10px; }
         .fbtn{ padding:5px 14px; font-size:14px; }
         .copy-btn{ width:100%; }
         .summary{ padding:15px 14px; }
-        .p-pct{ font-size:19px; min-width:52px; }
       }
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
-        .tl-fill{ transition:none; }
       }
     </style>
   </head>
   <body>
+    <!-- ===== Theme toggle: switches between dark and light mode ===== -->
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="التبديل إلى الوضع الداكن">
+      <span class="tt-knob" aria-hidden="true">
+        <svg class="ic ic-sun" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 2.6v2.3"/><path d="M12 19.1v2.3"/><path d="M2.6 12h2.3"/><path d="M19.1 12h2.3"/><path d="M5.2 5.2l1.6 1.6"/><path d="M17.2 17.2l1.6 1.6"/><path d="M18.8 5.2l-1.6 1.6"/><path d="M6.8 17.2l-1.6 1.6"/></g></svg>
+        <svg class="ic ic-moon" viewBox="0 0 24 24" focusable="false"><path d="M20.4 14.4A8.5 8.5 0 1 1 9.6 3.6a7 7 0 0 0 10.8 10.8z" fill="currentColor"/></svg>
+      </span>
+      <span class="tt-label" id="theme-toggle-label">داكن</span>
+    </button>
+
+    <!-- ===== Celestial switch stage: a sun and a moon that descend
+         from behind the top of the screen on every theme toggle (the
+         sun drops in for light mode; for dark mode the sun slips back
+         up and the moon drops in). Animated by the script; purely
+         decorative, never clickable. ===== -->
+    <div class="sky-stage" id="sky-stage" aria-hidden="true">
+      <div class="sky-sun"></div>
+      <svg class="sky-moon" viewBox="0 0 24 24" focusable="false"><path d="M20.4 14.4A8.5 8.5 0 1 1 9.6 3.6a7 7 0 0 0 10.8 10.8z"/></svg>
+    </div>
+
+    <!-- ===== Magic guide: a little wizard who keeps running down the
+         side of the page with a sparkle trail, inviting visitors to
+         scroll to the end. Appears after "ابدأ"; tapping him scrolls
+         smoothly to the next section; he fades away at the bottom of
+         the page. Position and sparkles are driven by the script. ===== -->
+    <div class="magic-guide" id="magic-guide">
+      <div class="mg-pos" id="mg-pos">
+        <div class="mg-dash">
+          <button class="mg-btn" id="mg-btn" type="button" aria-label="انزل لتحت — كمّل للقسم اللي بعده">
+            <span class="mg-bob">
+              <svg viewBox="0 0 84 100" focusable="false" aria-hidden="true">
+                <path d="M27 58 C16 64 13 78 17 92 L27 90 C24 78 24 67 27 58 Z" fill="#7c3aed" opacity=".85"/>
+                <ellipse cx="31" cy="93" rx="5.5" ry="3.2" fill="#241a02"/>
+                <ellipse cx="47" cy="94.5" rx="5.5" ry="3.2" fill="#241a02"/>
+                <path d="M38 57 C30 57 26 66 23.5 86 L23.5 91 L52.5 91 L52.5 86 C50 66 46 57 38 57 Z" fill="#4c1d95"/>
+                <path d="M38 57 L32.5 91 L43.5 91 Z" fill="#6d28d9" opacity=".65"/>
+                <rect x="24.5" y="75" width="27" height="4.5" rx="2" fill="#f2b63d"/>
+                <path d="M49 63 L59 58" stroke="#4c1d95" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                <path d="M58 59 L73 36" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+                <circle cx="59.5" cy="57.5" r="3.4" fill="#ffdcb8"/>
+                <path d="M28 63 L18 55" stroke="#4c1d95" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                <circle cx="17" cy="54" r="3.3" fill="#ffdcb8"/>
+                <circle cx="38" cy="46" r="12.5" fill="#ffdcb8"/>
+                <ellipse cx="28.6" cy="50.5" rx="2.7" ry="1.8" fill="#ffb59d" opacity=".85"/>
+                <ellipse cx="47.4" cy="50.5" rx="2.7" ry="1.8" fill="#ffb59d" opacity=".85"/>
+                <circle cx="33.4" cy="45" r="1.8" fill="#2b2118"/>
+                <circle cx="42.6" cy="45" r="1.8" fill="#2b2118"/>
+                <path d="M34 51.5 Q38 55 42 51.5" stroke="#8a4b2a" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                <path d="M38 1 C44 11 47.5 21 52.5 33 L23.5 33 C26.5 21 31 9 38 1 Z" fill="#6d28d9"/>
+                <path d="M27.5 26.5 L48.5 26.5 L50.5 33 L25.5 33 Z" fill="#f2b63d"/>
+                <ellipse cx="38" cy="34.5" rx="23.5" ry="6" fill="#4c1d95"/>
+                <path d="M38 10 L39.6 14.2 L44 14.4 L40.6 17.2 L41.8 21.5 L38 19 L34.2 21.5 L35.4 17.2 L32 14.4 L36.4 14.2 Z" fill="#ffd968"/>
+                <path d="M74 24 L76.1 29.6 L82 30 L77.4 33.6 L78.7 39.4 L74 36.2 L69.3 39.4 L70.6 33.6 L66 30 L71.9 29.6 Z" fill="#f2b63d" stroke="#e9a426" stroke-width="1"/>
+                <path d="M59 14 L60.6 18.4 L65 20 L60.6 21.6 L59 26 L57.4 21.6 L53 20 L57.4 18.4 Z" fill="#ffd968"/>
+                <path d="M63 44 L63.9 46.6 L66.5 47.5 L63.9 48.4 L63 51 L62.1 48.4 L59.5 47.5 L62.1 46.6 Z" fill="#a78bfa"/>
+              </svg>
+            </span>
+            <svg class="mg-chev" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 8 L12 16 L20 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="mg-sparks" aria-hidden="true"></div>
+
+    <!-- ===== Fixed side countdown panel: always red, always visible.
+         Holds the days-remaining counter for the oral and the final;
+         the numbers are computed from the real date and update daily. ===== -->
+    <aside class="side-counter" aria-label="العدّاد التنازلي للأيام المتبقية">
+      <div class="sc-item" id="sc-oral-item">
+        <span class="sc-name">الشفوي</span>
+        <span class="sc-num" id="sc-oral-num">٠</span>
+        <span class="sc-cap" id="sc-oral-cap">يوم متبقّي</span>
+      </div>
+      <div class="sc-div" aria-hidden="true"></div>
+      <div class="sc-item" id="sc-final-item">
+        <span class="sc-name">الفاينل</span>
+        <span class="sc-num" id="sc-final-num">٠</span>
+        <span class="sc-cap" id="sc-final-cap">يوم متبقّي</span>
+      </div>
+    </aside>
+
     <!-- ===== Welcome overlay (shows on every visit) ===== -->
     <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <div class="welcome-card">
@@ -502,36 +947,35 @@
 
     <main class="wrap">
 
-      <!-- ===== Header ===== -->
-      <header class="poster">
-        <h1>خطة الامتحانات 📚</h1>
-        <p class="sub">كل اللي محتاج تعرفه عن الشفوي والفاينل والشيتات — بآخر تحديث للشيتات: إيه يتحل وإيه يتطبع وصفاته، في صفحة واحدة.</p>
-        <div class="dates">
-          <div class="date-card urgent">
-            <div class="lbl">🗣️ الامتحان الشفوي — الأقرب</div>
-            <div class="date-big">١٦ / ١٢</div>
-            <div class="when">الأربعاء ١٦ ديسمبر ٢٠٢٦</div>
-            <span class="countdown" id="cd-oral">…</span>
-          </div>
-          <div class="date-card">
-            <div class="lbl">✍️ الفاينل</div>
-            <div class="date-big">٢٦ / ١٢</div>
-            <div class="when">السبت ٢٦ ديسمبر ٢٠٢٦</div>
-            <span class="countdown" id="cd-final">…</span>
-          </div>
+      <!-- ===== Floating date circles: no container — the oral and
+           final circles float on the page background and slowly orbit
+           each other around a shared centre. Each circle holds only the
+           exam word and its date; the countdown lives in the fixed red
+           side panel ===== -->
+      <section class="orbit" aria-label="مواعيد الامتحانات">
+        <div class="space-bg" id="space-bg" aria-hidden="true">
+          <span class="planet planet-saturn"></span>
+          <span class="planet planet-venus"></span>
+          <span class="planet planet-neptune"></span>
+          <span class="planet planet-mars"></span>
         </div>
-      </header>
-
-      <!-- ===== Timeline ===== -->
-      <div class="timeline" aria-hidden="true">
-        <div class="tl-track">
-          <div class="tl-fill" id="tl-fill"></div>
-          <div class="tl-dot" id="tl-now" style="inset-inline-start:0%"><span>النهاردة</span></div>
-          <div class="tl-dot amber" style="inset-inline-start:52.4%"><span>الشفوي ١٦/١٢</span></div>
-          <div class="tl-dot coral end" style="inset-inline-start:100%"><span>الفاينل ٢٦/١٢</span></div>
+        <div class="date-circle oral" aria-label="الامتحان الشفوي ORAL — ١٦ / ١٢ يوم الأربعاء">
+            <div class="circle-inner">
+              <div class="circle-word" lang="en">ORAL</div>
+              <div class="circle-sep" aria-hidden="true"></div>
+              <div class="date-big">١٦ / ١٢</div>
+              <div class="when">يوم الأربعاء</div>
+            </div>
+          </div>
+        <div class="date-circle b" aria-label="الفاينل FINAL — ٢٦ / ١٢ يوم السبت">
+            <div class="circle-inner">
+              <div class="circle-word" lang="en">FINAL</div>
+              <div class="circle-sep" aria-hidden="true"></div>
+              <div class="date-big">٢٦ / ١٢</div>
+              <div class="when">يوم السبت</div>
+            </div>
         </div>
-        <p class="tl-cap">فاضل ١٠ أيام على الشفوي و٢٠ يوم على الفاينل — الوقت لصالحك لو بدأت دلوقتي.</p>
-      </div>
+      </section>
 
       <!-- ===== Oral exam schedule (official table) ===== -->
       <section class="sched" id="oral-sched" aria-label="جدول جلسات الشفوي" hidden>
@@ -598,6 +1042,27 @@
         </div>
       </section>
 
+      <!-- ===== Search: a working search over the cards and FAQ (the oral schedule is excluded) ===== -->
+      <div class="searchbar" role="search">
+        <div class="search-field">
+          <svg class="s-icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.6 15.6 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          <input id="search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off"
+                 placeholder="ابحث عن دكتور، مادة، موضوع، رقم صفحة، تاريخ…"
+                 aria-label="بحث في البطاقات والأسئلة" />
+          <button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" hidden>✕</button>
+        </div>
+        <button class="search-btn" id="search-btn" type="button">
+          <svg class="s-icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.6 15.6 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+          بحث
+        </button>
+      </div>
+      <p class="search-status" id="search-status" role="status" hidden></p>
+      <div class="no-results" id="no-results" hidden>
+        <p class="nr-title">مفيش نتيجة مطابقة</p>
+        <p class="nr-hint">جرّب كلمة تانية: اسم دكتور أو مادة أو موضوع أو رقم صفحة أو تاريخ.</p>
+        <button class="nr-clear" id="nr-clear" type="button">مسح البحث وإظهار الكل</button>
+      </div>
+
       <!-- ===== Filter ===== -->
       <div class="filterbar" role="group" aria-label="تصفية حسب نوع الامتحان">
         <span class="flabel">ركّز على:</span>
@@ -605,14 +1070,7 @@
         <button class="fbtn" data-filter="oral" aria-pressed="false">الشفوي</button>
         <button class="fbtn" data-filter="final" aria-pressed="false">الفاينل</button>
         <button class="fbtn" data-filter="sheet" aria-pressed="false">الشيت</button>
-        <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي <span class="new-badge">جديد</span></button>
-      </div>
-
-      <!-- ===== Study progress ===== -->
-      <div class="progress" aria-live="polite">
-        <div class="p-txt"><b>تقدّمك في المذاكرة 📈</b><span id="p-msg">علّم على كل مهمة تخلّصها — شفوي وفاينل وشيت — وشوف تقدّمك بيزيد</span></div>
-        <div class="p-track"><div class="p-fill" id="p-fill"></div></div>
-        <div class="p-pct" id="p-pct">٠٪</div>
+        <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي</button>
       </div>
 
       <!-- ===== Doctor cards ===== -->
@@ -652,12 +1110,6 @@
               </div>
             </div>
           </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
-          </div>
         </article>
 
         <!-- Dr Fatma -->
@@ -681,12 +1133,6 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -723,12 +1169,6 @@
               <div class="chips"><span class="chip">Pages 2 – 5</span></div></div>
             </div>
           </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
-          </div>
         </article>
 
         <!-- Dr Sara -->
@@ -749,12 +1189,6 @@
                 <div class="chips"><span class="chip">Cat in the Rain</span><span class="chip">First 4 pages</span></div>
               </div>
             </div>
-          </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
           </div>
         </article>
 
@@ -777,12 +1211,6 @@
               </div>
             </div>
           </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
-          </div>
         </article>
 
         <!-- Dr Sara - Literature part -->
@@ -793,7 +1221,6 @@
               <h2>د. سارة — جزء الأدب</h2>
               <div class="subject">أدب · جزء د. سارة</div>
             </div>
-            <span class="badge-guaranteed">شيت جديد</span>
           </div>
           <div class="rows">
             <div class="row tag-sheet"><span class="tag">شيت</span>
@@ -807,10 +1234,6 @@
               </div>
             </div>
           </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">طبعت الشيت</span></button>
-          </div>
         </article>
 
         <!-- Poetry: Dr Kamal & Dr Moataz -->
@@ -821,7 +1244,6 @@
               <h2>د. كمال و د. معتز</h2>
               <div class="subject">شعر</div>
             </div>
-            <span class="badge-guaranteed">شيت جديد</span>
           </div>
           <div class="rows">
             <div class="row tag-sheet"><span class="tag">شيت</span>
@@ -830,10 +1252,6 @@
                 <div class="chips"><span class="chip">Full sheet</span><span class="chip">Separate from book</span></div>
               </div>
             </div>
-          </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">طبعت الشيت كامل</span></button>
           </div>
         </article>
 
@@ -845,7 +1263,6 @@
               <h2>د. هبة</h2>
               <div class="subject">ترجمة</div>
             </div>
-            <span class="badge-guaranteed">شيت جديد</span>
           </div>
           <div class="rows">
             <div class="row tag-oral"><span class="tag">شفوي</span>
@@ -876,11 +1293,45 @@
               </div>
             </div>
           </div>
-          <div class="checks" role="group" aria-label="مهام المادة">
-            <span class="checks-label">خلّصت إيه؟ علّم على اللي عملته:</span>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="oral"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الشفوي</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="final"><span class="box" aria-hidden="true">✓</span><span class="task-txt">مذاكرة الفاينل</span></button>
-            <button class="check-btn" type="button" aria-pressed="false" data-task="sheet"><span class="box" aria-hidden="true">✓</span><span class="task-txt">عملت / طبعت الشيت</span></button>
+        </article>
+
+        <!-- Arabic Language: Dr Bashir -->
+        <article class="card">
+          <div class="card-head">
+            <div class="avatar">ب</div>
+            <div>
+              <h2>د. بشير</h2>
+              <div class="subject">اللغة العربية (2)</div>
+            </div>
+          </div>
+          <div class="rows">
+            <div class="row tag-topics"><span class="tag">المقرر</span>
+              <div>
+                <p>الموضوعات المقررة:</p>
+                <ul class="topics-list">
+                  <li>المقال: مجالاته وجمالياته</li>
+                  <li>حروف الزيادة والنقصان</li>
+                  <li>الإملاء</li>
+                  <li>الأسلوب</li>
+                  <li>تاريخ الأدب</li>
+                  <li>القصيدة المُعربة: أول عشرة أبيات</li>
+                  <li>كتاب المقال</li>
+                </ul>
+              </div>
+            </div>
+            <div class="row tag-oral"><span class="tag">شفوي</span>
+              <div>
+                <p>أسئلة في <b>الإملاء</b> و<b>الإعراب</b>، ومن أمثلتها:</p>
+                <ul class="topics-list">
+                  <li>كتابة كلمة «هدى»: «هدا» ❌ — «هدى» ✅</li>
+                  <li>كتابة كلمة «لكن»: «لاكن» ❌ — «لكن» ✅</li>
+                  <li>كلمة «عمرو»: تُكتب الواو أم تُحذف؟ إذا نُوّنت الراء <b>بالفتح</b> حُذفت الواو، وإذا نُوّنت <b>بالضم</b> بقيت الواو — والتنوين على <b>الراء</b> لا على الواو.</li>
+                  <li>إعراب: «بقيت مثل السيف» — إعراب كلمة «السيف».</li>
+                  <li>إعراب: «إن الجمال معادن» — إعراب كلمة «معادن».</li>
+                </ul>
+              </div>
+            </div>
+            <div class="row tag-final"><span class="tag">فاينل</span><p>أسئلة اختيار من متعدد <span class="en">(MCQ)</span></p></div>
           </div>
         </article>
 
@@ -900,6 +1351,50 @@
 
     <script>
       (function(){
+        // ---- Flying papers: a burst of white exam sheets swirling across
+        // ---- the screen when "ابدأ" is pressed (~3s, non-blocking).
+        // ---- NOTE: deliberately NOT gated on prefers-reduced-motion.
+        // ---- The user's device reports reduced motion, and that gate is
+        // ---- exactly why the previous intro effect never showed for him:
+        // ---- flyPapers() returned instantly and the page went straight
+        // ---- to the content. He explicitly asked for this effect, so it
+        // ---- always runs.
+        function flyPapers(){
+          var W = window.innerWidth, H = window.innerHeight;
+          var layer = document.createElement('div');
+          layer.className = 'paper-fly';
+          layer.setAttribute('aria-hidden', 'true');
+          var count = W < 640 ? 40 : 55;
+          for(var i = 0; i < count; i++){
+            var p = document.createElement('i');
+            p.className = 'paper';
+            var w = 44 + Math.random() * 54;
+            p.style.width = w + 'px';
+            p.style.height = (w * 1.35) + 'px';
+            // Start just outside a random edge, end outside the opposite side
+            var side = Math.floor(Math.random() * 4);
+            var sx, sy, ex, ey;
+            if(side === 0){ sx = Math.random() * W; sy = -140; ex = Math.random() * W; ey = H + 140; }
+            else if(side === 1){ sx = Math.random() * W; sy = H + 140; ex = Math.random() * W; ey = -140; }
+            else if(side === 2){ sx = -140; sy = Math.random() * H; ex = W + 140; ey = Math.random() * H; }
+            else { sx = W + 140; sy = Math.random() * H; ex = -140; ey = Math.random() * H; }
+            var mx = (sx + ex) / 2 + (Math.random() * 240 - 120);
+            var my = (sy + ey) / 2 + (Math.random() * 240 - 120);
+            var spin = (Math.random() * 720 - 360).toFixed(0);
+            var dur = 1950 + Math.random() * 1000;
+            var delay = Math.random() * 450;
+            p.animate([
+              { transform:'translate(' + sx + 'px,' + sy + 'px) rotate(0deg) scale(.85)', opacity:0 },
+              { transform:'translate(' + ((sx + mx) / 2) + 'px,' + ((sy + my) / 2) + 'px) rotate(' + (spin / 3) + 'deg) scale(1)', opacity:1, offset:.18 },
+              { transform:'translate(' + mx + 'px,' + my + 'px) rotate(' + (spin * 2 / 3) + 'deg)', opacity:1, offset:.55 },
+              { transform:'translate(' + ex + 'px,' + ey + 'px) rotate(' + spin + 'deg) scale(.9)', opacity:.35 }
+            ], { duration: dur, delay: delay, easing: 'cubic-bezier(.3,.55,.45,1)', fill: 'both' });
+            layer.appendChild(p);
+          }
+          document.body.appendChild(layer);
+          setTimeout(function(){ layer.remove(); }, 3800);
+        }
+
         // ---- Welcome overlay: shows on every visit. Pressing "ابدأ" (or
         // ---- Escape) closes it and goes straight to the page content ----
         var welcome = document.getElementById('welcome');
@@ -912,41 +1407,274 @@
             welcome.classList.add('closing');
             document.body.classList.remove('welcome-open');
             setTimeout(function(){ welcome.hidden = true; }, 360);
+            // Page is now revealed: start the magical count-up in the side panel
+            setTimeout(runCounters, 380);
+            // …and let the little wizard out to run down the side
+            setTimeout(showGuide, 550);
           };
-          welcomeStart.addEventListener('click', closeWelcome);
+          welcomeStart.addEventListener('click', function(){
+            flyPapers();
+            closeWelcome();
+          });
           document.addEventListener('keydown', function(e){
             if(e.key !== 'Escape') return;
             closeWelcome();
           });
         }
 
-        // ---- Countdowns (exam dates fixed: oral 16 Dec 2026, final 26 Dec 2026) ----
-        var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+        // ---- Theme toggle: flips data-theme between dark and light ----
+        // ---- (the head script set the initial theme from the saved
+        // ---- localStorage choice, or the device setting when none is
+        // ---- saved; every switch is saved so it survives revisits)
+        var themeBtn = document.getElementById('theme-toggle');
+        var themeLabel = document.getElementById('theme-toggle-label');
+        function syncThemeBtn(){
+          var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if(themeLabel) themeLabel.textContent = dark ? 'فاتح' : 'داكن';
+          if(themeBtn) themeBtn.setAttribute('aria-label', dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن');
+        }
+        // ---- Celestial switch animation: plays on every theme toggle.
+        // ---- The bodies come from behind the TOP of the sky: they
+        // ---- appear from behind the top edge and descend down into
+        // ---- place. To LIGHT: the sun descends from above into its
+        // ---- spot. To DARK: the sun slips back up out of the top
+        // ---- while the moon descends from above in its place. The
+        // ---- theme flips at the same moment, so the page changes
+        // ---- with the motion. Rapid re-toggles cancel the previous
+        // ---- run first.
+        var skySun = document.querySelector('.sky-sun');
+        var skyMoon = document.querySelector('.sky-moon');
+        var skyAnims = [];
+        function celestialSwitch(toLight){
+          if(!skySun || !skyMoon) return;
+          skyAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} });
+          skyAnims = [];
+          var ease = 'cubic-bezier(.25,.7,.3,1)';
+          if(toLight){
+            skyAnims.push(skySun.animate([
+              { transform:'translateY(-32vh) scale(.92)', opacity:0 },
+              { transform:'translateY(-13vh) scale(.97)', opacity:1, offset:.2 },
+              { transform:'translateY(14vh) scale(1.04)', opacity:1, offset:.78 },
+              { transform:'translateY(12vh) scale(1.06)', opacity:0 }
+            ], { duration:1700, easing:ease, fill:'both' }));
+          } else {
+            skyAnims.push(skySun.animate([
+              { transform:'translateY(11vh) scale(1.05)', opacity:0 },
+              { transform:'translateY(13vh) scale(1.05)', opacity:1, offset:.14 },
+              { transform:'translateY(-17vh) scale(.97)', opacity:1, offset:.8 },
+              { transform:'translateY(-32vh) scale(.92)', opacity:0 }
+            ], { duration:1700, easing:ease, fill:'both' }));
+            skyAnims.push(skyMoon.animate([
+              { transform:'translateY(-32vh)', opacity:0 },
+              { transform:'translateY(-13vh)', opacity:1, offset:.2 },
+              { transform:'translateY(14vh)', opacity:1, offset:.8 },
+              { transform:'translateY(12vh)', opacity:0 }
+            ], { duration:1700, delay:220, easing:ease, fill:'both' }));
+          }
+        }
+
+        if(themeBtn){
+          syncThemeBtn();
+          themeBtn.addEventListener('click', function(){
+            var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var next = dark ? 'light' : 'dark';
+            document.documentElement.classList.add('theming');
+            document.documentElement.setAttribute('data-theme', next);
+            document.documentElement.style.colorScheme = next;
+            try{ window.localStorage.setItem('exam-theme', next); }catch(e){}
+            themeBtn.classList.add('seen');
+            syncThemeBtn();
+            celestialSwitch(next === 'light');
+            setTimeout(function(){ document.documentElement.classList.remove('theming'); }, 500);
+          });
+        }
+
+        // ---- Space backdrop: twinkling stars scattered behind the two
+        // ---- orbiting circles (the planets are plain HTML/CSS in
+        // ---- #space-bg). Positions come from a seeded generator so the
+        // ---- star field looks the same on every visit. Like the orbit
+        // ---- itself, the twinkle is deliberately NOT gated on
+        // ---- prefers-reduced-motion (see the note on the .space-bg
+        // ---- styles): the user explicitly asked for twinkling stars.
+        (function(){
+          var field = document.getElementById('space-bg');
+          if(!field) return;
+          var seed = 20261216;
+          function rnd(){
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+          }
+          var tones = ['gold', 'teal', 'coral'];
+          for(var i = 0; i < 30; i++){
+            var s = document.createElement('i');
+            s.className = 'space-star tone-' + tones[i % 3];
+            var size = 2 + Math.round(rnd() * 2);
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.insetInlineStart = (rnd() * 97 + 1).toFixed(1) + '%';
+            s.style.top = (rnd() * 94 + 2).toFixed(1) + '%';
+            s.style.animationDuration = (2.2 + rnd() * 2.6).toFixed(2) + 's';
+            s.style.animationDelay = (-rnd() * 4).toFixed(2) + 's';
+            field.appendChild(s);
+          }
+        })();
+
+        // ---- Side countdown panel (exam dates fixed: oral 16 Dec 2026, final 26 Dec 2026) ----
+        // ---- The counters live in the fixed red panel at the side of the
+        // ---- page. Each number counts up magically from 0 to the real
+        // ---- remaining days (computed from today's date, so it updates
+        // ---- on its own every day). Starts when the welcome overlay
+        // ---- closes and the page is revealed (see closeWelcome).
+        var AR = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
         function toAr(s){ return String(s).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
-        function setCountdown(id, target){
-          var el = document.getElementById(id);
-          if(!el) return;
+        function daysUntil(target){
           var now = new Date();
           var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           var startTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate());
-          var days = Math.round((startTarget - startToday) / 86400000);
-          if(days > 1) el.textContent = '⏳ فاضل ' + toAr(days) + ' يوم';
-          else if(days === 1) el.textContent = '⏳ فاضل يوم واحد — بكرة!';
-          else if(days === 0) el.textContent = '📍 النهاردة — بالتوفيق!';
-          else el.textContent = '✔️ الامتحان عدّى';
+          return Math.round((startTarget - startToday) / 86400000);
         }
-        setCountdown('cd-oral', new Date(2026, 11, 16));
-        setCountdown('cd-final', new Date(2026, 11, 26));
+        function animateCount(cfg, target){
+          var dur = 1700, start = null;
+          function frame(ts){
+            if(!start) start = ts;
+            var t = Math.min((ts - start) / dur, 1);
+            var eased = 1 - Math.pow(1 - t, 3);
+            var val = Math.round(eased * target);
+            cfg.num.textContent = toAr(val);
+            if(t < 1) requestAnimationFrame(frame);
+            else {
+              cfg.num.textContent = toAr(target);
+              cfg.num.classList.add('pop');
+            }
+          }
+          requestAnimationFrame(frame);
+        }
+        function setupCounter(prefix, target, label){
+          var cfg = {
+            num: document.getElementById(prefix + '-num'),
+            cap: document.getElementById(prefix + '-cap'),
+            item: document.getElementById(prefix + '-item'),
+            days: daysUntil(target)
+          };
+          if(cfg.item){
+            if(cfg.days > 1) cfg.item.setAttribute('aria-label', label + ' \u2014 \u0641\u0627\u0636\u0644 ' + toAr(cfg.days) + ' \u064a\u0648\u0645');
+            else if(cfg.days === 1) cfg.item.setAttribute('aria-label', label + ' \u2014 \u0628\u0643\u0631\u0629');
+            else if(cfg.days === 0) cfg.item.setAttribute('aria-label', label + ' \u2014 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629');
+            else cfg.item.setAttribute('aria-label', label + ' \u2014 \u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0639\u062f\u0651\u0649');
+          }
+          return cfg;
+        }
+        function startCounter(cfg, delay){
+          if(!cfg.num) return;
+          if(cfg.days > 0){
+            cfg.cap.textContent = cfg.days === 1 ? '\u064a\u0648\u0645 \u0648\u0627\u062d\u062f \u2014 \u0628\u0643\u0631\u0629!' : '\u064a\u0648\u0645 \u0645\u062a\u0628\u0642\u0651\u064a';
+            setTimeout(function(){ animateCount(cfg, cfg.days); }, delay);
+          } else if(cfg.days === 0){
+            cfg.num.textContent = '\u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629';
+            cfg.num.classList.add('sc-msg');
+            cfg.cap.textContent = '\ud83d\udccd \u0628\u0627\u0644\u062a\u0648\u0641\u064a\u0642!';
+          } else {
+            cfg.num.textContent = '\u0639\u062f\u0651\u0649';
+            cfg.num.classList.add('sc-msg');
+            cfg.cap.textContent = '\u2714\ufe0f \u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u062e\u0644\u0635';
+          }
+        }
+        var countersStarted = false;
+        function runCounters(){
+          if(countersStarted) return;
+          countersStarted = true;
+          startCounter(setupCounter('sc-oral', new Date(2026, 11, 16), '\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0627\u0644\u0634\u0641\u0648\u064a'), 0);
+          startCounter(setupCounter('sc-final', new Date(2026, 11, 26), '\u0627\u0644\u0641\u0627\u064a\u0646\u0644'), 300);
+        }
+        // If there is no welcome overlay, start right away
+        if(!document.getElementById('welcome')){ runCounters(); showGuide(); }
 
-        // ---- Timeline progress: from 5 Dec (plan date) to 26 Dec ----
-        var t0 = new Date(2026, 11, 5).getTime();
-        var t1 = new Date(2026, 11, 26).getTime();
-        var pct = (Date.now() - t0) / (t1 - t0) * 100;
-        pct = Math.max(0, Math.min(100, pct));
-        var fill = document.getElementById('tl-fill');
-        var nowDot = document.getElementById('tl-now');
-        if(fill) fill.style.width = pct + '%';
-        if(nowDot) nowDot.style.insetInlineStart = pct + '%';
+        // ---- Magic guide wizard: runs down the side of the page ----
+        // ---- He appears once the welcome overlay closes (showGuide is
+        // ---- called from closeWelcome above). His vertical position
+        // ---- follows the scroll progress, so the further you scroll
+        // ---- the further down the side he runs; near the very bottom
+        // ---- he fades away. A timer sprinkles a sparkle trail behind
+        // ---- him, and tapping him smooth-scrolls to the next section
+        // ---- (or to the end of the page when there is none left).
+        var guide = document.getElementById('magic-guide');
+        var mgPos = document.getElementById('mg-pos');
+        var mgBtn = document.getElementById('mg-btn');
+        var mgSparks = document.getElementById('mg-sparks');
+        var guideShown = false;
+        var MG_COLORS = ['#f2b63d', '#ffd968', '#a78bfa', '#5eead4'];
+
+        function guideProgress(){
+          var doc = document.documentElement;
+          var max = doc.scrollHeight - window.innerHeight;
+          if(max <= 0) return 1;
+          return Math.min(Math.max(window.scrollY / max, 0), 1);
+        }
+        function placeGuide(){
+          if(!guide || !mgPos) return;
+          var p = guideProgress();
+          var travel = Math.max(window.innerHeight - 200, 120);
+          mgPos.style.transform = 'translateY(' + (24 + p * travel) + 'px)';
+          if(p > 0.93) guide.classList.add('gone');
+          else guide.classList.remove('gone');
+        }
+        function spawnSpark(){
+          if(!guideShown || !guide || !mgBtn || !mgSparks) return;
+          if(guide.classList.contains('gone') || document.hidden) return;
+          var r = mgBtn.getBoundingClientRect();
+          if(!r.width) return;
+          var s = document.createElement('i');
+          s.className = 'mg-spark';
+          var size = 5 + Math.random() * 7;
+          s.style.width = size + 'px';
+          s.style.height = size + 'px';
+          s.style.background = MG_COLORS[Math.floor(Math.random() * MG_COLORS.length)];
+          s.style.boxShadow = '0 0 7px rgba(242,182,61,.65)';
+          s.style.left = (r.left + r.width * (0.12 + Math.random() * 0.76)) + 'px';
+          s.style.top = (r.top + Math.random() * r.height * 0.55) + 'px';
+          mgSparks.appendChild(s);
+          var drift = (Math.random() * 26 - 13).toFixed(0);
+          var rise = (26 + Math.random() * 26).toFixed(0);
+          var anim = s.animate([
+            { transform:'translate(0,0) rotate(0deg) scale(1)', opacity:1 },
+            { transform:'translate(' + drift + 'px,-' + rise + 'px) rotate(' + (Math.random() * 160 - 80).toFixed(0) + 'deg) scale(.15)', opacity:0 }
+          ], { duration: 650 + Math.random() * 450, easing:'ease-out' });
+          if(anim) anim.onfinish = function(){ s.remove(); };
+          else setTimeout(function(){ s.remove(); }, 1100);
+        }
+        function showGuide(){
+          if(!guide || guideShown) return;
+          guideShown = true;
+          guide.classList.add('show');
+          placeGuide();
+          setInterval(spawnSpark, 150);
+        }
+        // Position him correctly from the start (he waits under the
+        // welcome overlay until "ابدأ" reveals the page)
+        placeGuide();
+        if(mgBtn){
+          mgBtn.addEventListener('click', function(){
+            for(var i = 0; i < 8; i++) spawnSpark();
+            var targets = document.querySelectorAll('.orbit, .filterbar, .grid, .faq, footer');
+            var dest = null;
+            for(var j = 0; j < targets.length; j++){
+              if(targets[j].getBoundingClientRect().top > 90){ dest = targets[j]; break; }
+            }
+            if(dest){
+              window.scrollTo({ top: window.scrollY + dest.getBoundingClientRect().top - 10, behavior:'smooth' });
+            } else {
+              window.scrollTo({ top: document.documentElement.scrollHeight, behavior:'smooth' });
+            }
+          });
+        }
+        var mgTicking = false;
+        window.addEventListener('scroll', function(){
+          if(!mgTicking){
+            mgTicking = true;
+            requestAnimationFrame(function(){ placeGuide(); mgTicking = false; });
+          }
+        }, { passive:true });
+        window.addEventListener('resize', placeGuide);
 
         // ---- Filter: highlight one exam type across all cards ----
         var btns = document.querySelectorAll('.fbtn[data-filter]');
@@ -957,12 +1685,182 @@
             var f = btn.getAttribute('data-filter');
             document.querySelectorAll('.row').forEach(function(row){
               row.classList.remove('dim','lit');
+              if(row.classList.contains('tag-topics')) return;
               if(f === 'all') return;
               if(row.classList.contains('tag-' + f)) row.classList.add('lit');
               else row.classList.add('dim');
             });
           });
         });
+
+        // ---- Search: a real search over the cards and the FAQ ----
+        // ---- Searches every doctor card plus the FAQ: names,
+        // ---- subjects, oral/final/sheet topics, page numbers and
+        // ---- dates. The oral schedule (#oral-sched) is deliberately
+        // ---- NOT a search unit: the search never looks inside it,
+        // ---- never shows or hides it, and never highlights in it —
+        // ---- it stays hidden until its own "جدول الشفوي" button is
+        // ---- pressed, and stays open if it was open, completely
+        // ---- untouched by searching or clearing. Matching is
+        // ---- normalised so Arabic and English both work:
+        // ---- diacritics and tatweel are ignored, alef/ya/ta-marbuta
+        // ---- variants are unified, and digits match across forms
+        // ---- (٥٢ = 52). Typing filters live; the بحث button (or
+        // ---- Enter) runs it and scrolls to the first match.
+        // ---- Matching units stay visible with an amber outline and
+        // ---- every matched word is wrapped in
+        // ---- <mark class="search-hit">; non-matching units are
+        // ---- hidden. No match at all shows the "مفيش نتيجة مطابقة"
+        // ---- box. The × button (or Escape) clears the search and
+        // ---- restores every unit.
+        var searchInput = document.getElementById('search-input');
+        var searchBtn = document.getElementById('search-btn');
+        var searchClear = document.getElementById('search-clear');
+        var searchStatus = document.getElementById('search-status');
+        var noResults = document.getElementById('no-results');
+        var nrClear = document.getElementById('nr-clear');
+        var searchUnits = Array.prototype.slice.call(
+          document.querySelectorAll('.card, .faq'));
+
+        // Normalise a string for matching. Returns { text, map } where
+        // map[i] is the index in the ORIGINAL string of normalised
+        // char i, so matches can be mapped back for highlighting.
+        function normalizeForSearch(s){
+          var out = '', map = [];
+          for(var i = 0; i < s.length; i++){
+            var ch = s[i], code = s.charCodeAt(i);
+            if(code >= 0x0660 && code <= 0x0669){ out += String(code - 0x0660); map.push(i); continue; }
+            if(code >= 0x06F0 && code <= 0x06F9){ out += String(code - 0x06F0); map.push(i); continue; }
+            if((code >= 0x064B && code <= 0x0652) || code === 0x0670 || code === 0x0640) continue;
+            if(ch === 'أ' || ch === 'إ' || ch === 'آ' || ch === 'ٱ'){ out += 'ا'; map.push(i); continue; }
+            if(ch === 'ى' || ch === 'ئ'){ out += 'ي'; map.push(i); continue; }
+            if(ch === 'ة'){ out += 'ه'; map.push(i); continue; }
+            if(ch === 'ؤ'){ out += 'و'; map.push(i); continue; }
+            out += ch.toLowerCase(); map.push(i);
+          }
+          return { text: out, map: map };
+        }
+        function clearSearchHighlights(){
+          document.querySelectorAll('mark.search-hit').forEach(function(m){
+            var parent = m.parentNode;
+            if(!parent) return;
+            parent.replaceChild(document.createTextNode(m.textContent), m);
+            parent.normalize();
+          });
+        }
+        function highlightTextNode(node, terms){
+          var orig = node.nodeValue;
+          var norm = normalizeForSearch(orig);
+          var ranges = [];
+          terms.forEach(function(t){
+            var idx = 0;
+            while(true){
+              var f = norm.text.indexOf(t, idx);
+              if(f === -1) break;
+              ranges.push([norm.map[f], norm.map[f + t.length - 1] + 1]);
+              idx = f + t.length;
+            }
+          });
+          if(!ranges.length) return;
+          ranges.sort(function(a, b){ return a[0] - b[0]; });
+          var merged = [ranges[0]];
+          for(var i = 1; i < ranges.length; i++){
+            var last = merged[merged.length - 1];
+            if(ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+            else merged.push(ranges[i]);
+          }
+          var frag = document.createDocumentFragment();
+          var pos = 0;
+          merged.forEach(function(r){
+            if(r[0] > pos) frag.appendChild(document.createTextNode(orig.slice(pos, r[0])));
+            var mk = document.createElement('mark');
+            mk.className = 'search-hit';
+            mk.textContent = orig.slice(r[0], r[1]);
+            frag.appendChild(mk);
+            pos = r[1];
+          });
+          if(pos < orig.length) frag.appendChild(document.createTextNode(orig.slice(pos)));
+          node.parentNode.replaceChild(frag, node);
+        }
+        function highlightUnit(unit, terms){
+          var nodes = [];
+          var walker = document.createTreeWalker(unit, NodeFilter.SHOW_TEXT, {
+            acceptNode: function(n){
+              if(!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+              var p = n.parentNode;
+              if(!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return NodeFilter.FILTER_REJECT;
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          });
+          var n;
+          while((n = walker.nextNode())) nodes.push(n);
+          nodes.forEach(function(node){ highlightTextNode(node, terms); });
+        }
+        function applySearch(scrollToFirst){
+          if(!searchInput) return;
+          var raw = searchInput.value.trim();
+          clearSearchHighlights();
+          if(searchClear) searchClear.hidden = !raw;
+          var terms = raw
+            ? normalizeForSearch(raw).text.split(/\s+/).filter(function(t){ return t.length > 0; })
+            : [];
+          if(!terms.length){
+            searchUnits.forEach(function(u){ u.classList.remove('search-hide', 'search-match'); });
+            if(searchStatus) searchStatus.hidden = true;
+            if(noResults) noResults.hidden = true;
+            return;
+          }
+          var count = 0, firstMatch = null;
+          searchUnits.forEach(function(u){
+            var full = normalizeForSearch(u.textContent).text;
+            var hit = terms.every(function(t){ return full.indexOf(t) !== -1; });
+            if(hit){
+              count++;
+              if(!firstMatch) firstMatch = u;
+              u.classList.remove('search-hide');
+              u.classList.add('search-match');
+              highlightUnit(u, terms);
+            } else {
+              u.classList.add('search-hide');
+              u.classList.remove('search-match');
+            }
+          });
+          if(count > 0){
+            if(noResults) noResults.hidden = true;
+            if(searchStatus){
+              searchStatus.hidden = false;
+              searchStatus.textContent = 'نتائج البحث: ' + toAr(count) + ' نتيجة لـ «' + raw + '»';
+            }
+            if(scrollToFirst && firstMatch) firstMatch.scrollIntoView({ behavior:'smooth', block:'start' });
+          } else {
+            if(searchStatus) searchStatus.hidden = true;
+            if(noResults){
+              noResults.hidden = false;
+              if(scrollToFirst) noResults.scrollIntoView({ behavior:'smooth', block:'center' });
+            }
+          }
+        }
+        function clearSearch(){
+          if(!searchInput) return;
+          searchInput.value = '';
+          applySearch(false);
+          searchInput.focus();
+        }
+        if(searchInput){
+          var searchTimer = null;
+          searchInput.addEventListener('input', function(){
+            if(searchClear) searchClear.hidden = !searchInput.value;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function(){ applySearch(false); }, 120);
+          });
+          searchInput.addEventListener('keydown', function(e){
+            if(e.key === 'Enter'){ e.preventDefault(); applySearch(true); }
+            else if(e.key === 'Escape' && searchInput.value){ e.stopPropagation(); clearSearch(); }
+          });
+        }
+        if(searchBtn) searchBtn.addEventListener('click', function(){ applySearch(true); });
+        if(searchClear) searchClear.addEventListener('click', clearSearch);
+        if(nrClear) nrClear.addEventListener('click', clearSearch);
 
         // ---- Oral schedule toggle: hidden until the "جدول الشفوي" button is pressed ----
         var schedToggle = document.getElementById('sched-toggle');
@@ -979,57 +1877,6 @@
           });
         }
 
-        // ---- Study progress: 3 tasks per subject (oral / final / sheet) ----
-        var checkBtns = document.querySelectorAll('.check-btn');
-        var pFill = document.getElementById('p-fill');
-        var pPct = document.getElementById('p-pct');
-        var pMsg = document.getElementById('p-msg');
-        var celebrated = false;
-        function confetti(){
-          if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          var box = document.createElement('div');
-          box.className = 'confetti';
-          var colors = ['#0d6e63','#e9a426','#d9481f','#3ec2b1','#f2b63d'];
-          for(var i = 0; i < 36; i++){
-            var piece = document.createElement('i');
-            piece.style.insetInlineStart = (Math.random() * 100) + '%';
-            piece.style.background = colors[i % colors.length];
-            piece.style.animationDelay = (Math.random() * 0.35) + 's';
-            box.appendChild(piece);
-          }
-          document.body.appendChild(box);
-          setTimeout(function(){ box.remove(); }, 2400);
-        }
-        function updateProgress(){
-          var total = checkBtns.length;
-          var done = 0;
-          checkBtns.forEach(function(b){ if(b.getAttribute('aria-pressed') === 'true') done++; });
-          // A card is fully done when all 3 of its tasks are checked
-          document.querySelectorAll('.card').forEach(function(card){
-            var tasks = card.querySelectorAll('.check-btn');
-            var cardDone = tasks.length > 0;
-            tasks.forEach(function(b){ if(b.getAttribute('aria-pressed') !== 'true') cardDone = false; });
-            card.classList.toggle('done', cardDone);
-          });
-          var pct = total ? Math.round(done / total * 100) : 0;
-          if(pFill) pFill.style.width = pct + '%';
-          if(pPct) pPct.textContent = toAr(pct) + '٪';
-          if(pMsg){
-            if(done === 0) pMsg.textContent = 'علّم على كل مهمة تخلّصها — شفوي وفاينل وشيت — وشوف تقدّمك بيزيد';
-            else if(done < total) pMsg.textContent = 'خلّصت ' + toAr(done) + ' من ' + toAr(total) + ' مهمة — كمّل، انت قدّها 💪';
-            else pMsg.textContent = 'خلّصت كل المهام! 🎉 الشفوي والفاينل والشيتات — روح ارتاح، انت جاهز';
-          }
-          if(done === total && total > 0 && !celebrated){ celebrated = true; confetti(); }
-          if(done < total) celebrated = false;
-        }
-        checkBtns.forEach(function(btn){
-          btn.addEventListener('click', function(){
-            var isDone = btn.getAttribute('aria-pressed') === 'true';
-            btn.setAttribute('aria-pressed', isDone ? 'false' : 'true');
-            updateProgress();
-          });
-        });
-        updateProgress();
       })();
     </script>
   </body>
