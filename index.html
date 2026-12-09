@@ -554,6 +554,9 @@
       .tag-oral .tag, .tag.oral{ background:var(--amber-soft); color:#8a5d00; }
       :root[data-theme="dark"] .tag-oral .tag{ color:var(--amber); }
       .tag-final .tag{ background:var(--teal-soft); color:var(--teal-dark); }
+      /* Final box outlined in red in every card */
+      .row.tag-final{ border:2px solid #dc2626; }
+      :root[data-theme="dark"] .row.tag-final{ border-color:#ff5252; }
       .tag-sheet .tag{ background:var(--coral-soft); color:var(--coral); }
       .row p{ margin:0; font-size:15px; }
       .row p b{ font-weight:700; }
@@ -1373,8 +1376,26 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>آخر أسئلة في الكتاب</p></div>
-            <div class="row tag-final"><span class="tag">فاينل</span><p>مقالي: <b>تعريف</b> + عناوين ليها <b>فروع واختصارات</b></p></div>
+            <div class="row tag-oral"><span class="tag">شفوي</span>
+              <div>
+                <p>أسئلة <b>آخر الكتاب</b> — <b>صح أو غلط</b>، <b>جملتين لكل طالب</b>.</p>
+                <p style="margin-top:6px">وهي أصلاً <b>محلولة ومقدمة مع كراسة التدريبات</b>.</p>
+              </div>
+            </div>
+            <div class="row tag-final"><span class="tag">فاينل</span>
+              <div>
+                <p><b>مقالي:</b> أي حاجة فيها <b>تعريف</b>:</p>
+                <ul class="topics-list">
+                  <li>مثال: خيتون</li>
+                  <li>مثال: باللا</li>
+                  <li>مثال: كلاميس</li>
+                  <li>مثال: ليجولا</li>
+                  <li>مثال: الآلات الموسيقية</li>
+                  <li>مثال: طرق صناعة العطور</li>
+                </ul>
+                <p style="margin-top:6px">+ <b>الحاجات اللي فيها نقاط</b></p>
+              </div>
+            </div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
                 <p>هنطبع الشيت — الصفحات من <b>١٣٦</b> لـ <b>١٣٩</b></p>
@@ -1394,6 +1415,7 @@
             </div>
           </div>
           <div class="rows">
+            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس</p></div>
             <div class="row tag-sheet"><span class="tag">شيت</span>
               <div>
                 <p>هنطبع أول <b>١٠ أسئلة</b> — الصفحات <b>٢٥١ و٢٥٢ و٢٥٣</b></p>
