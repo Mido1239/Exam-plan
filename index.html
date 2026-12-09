@@ -26,12 +26,13 @@
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
       * { box-sizing: border-box; }
       :root{
-        --bg:#eef3f1;
+        --bg:#ecf1f6;
+        --sky-top:#d8e8f5;
         --surface:#ffffff;
-        --surface2:#e3ece9;
+        --surface2:#e1eaf1;
         --ink:#12211e;
-        --muted:#4c5f5a;
-        --line:#c9d8d3;
+        --muted:#50626f;
+        --line:#c4d4e0;
         --teal:#0d6e63;
         --teal-dark:#084c44;
         --teal-soft:#d7ebe6;
@@ -42,12 +43,13 @@
         --shadow:0 10px 28px rgba(10,50,44,.10);
       }
       :root[data-theme="dark"]{
-        --bg:#0c1513;
-        --surface:#15211e;
-        --surface2:#1b2b27;
+        --bg:#0a111e;
+        --sky-top:#182a47;
+        --surface:#131e30;
+        --surface2:#1a2942;
         --ink:#edf4f1;
-        --muted:#a7bcb6;
-        --line:#2b403b;
+        --muted:#a3b8cf;
+        --line:#2a3c5a;
         --teal:#3ec2b1;
         --teal-dark:#8fe0d3;
         --teal-soft:#173a35;
@@ -59,7 +61,13 @@
       }
       html{ scroll-behavior:smooth; }
       body{
-        margin:0; background:var(--bg); color:var(--ink);
+        margin:0; color:var(--ink);
+        /* A calm winter sky: a soft icy-blue wash at the top of the
+           page that melts into the page background — pale daylight in
+           light mode, deep winter night in dark mode. */
+        background-color:var(--bg);
+        background-image:linear-gradient(180deg, var(--sky-top), var(--bg) 430px);
+        background-repeat:no-repeat;
         font-family:"IBM Plex Sans Arabic", system-ui, sans-serif;
         line-height:1.65;
         overflow-x:clip;
@@ -138,7 +146,7 @@
          the days-remaining counter now lives in the red panel standing
          beside the circles at the top of the page (see .side-counter
          below). */
-      .circle-inner{ position:relative; display:flex; flex-direction:column; align-items:center; padding:0 26px; }
+      .circle-inner{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; padding:0 26px; }
       /* The exam word is now English — ORAL / FINAL — set in a classic
          academic serif (Playfair Display, the kind of lettering
          universities use), large and grand; the date stays under it,
@@ -153,6 +161,45 @@
       .circle-sep{ width:46px; height:2.5px; border-radius:2px; background:currentColor; opacity:.35; margin:12px 0 8px; }
       .date-circle .date-big{ font-size:clamp(30px, 7vw, 40px); font-weight:900; line-height:1.2; }
       .date-circle .when{ font-size:16px; font-weight:700; opacity:.92; }
+      /* ---------- Light frost around the two floating circles ----------
+         No snow cap this time — the circles just look FROZEN: a thin
+         icy rim hugs the whole edge, pale frost creeps a little way
+         in from the rim all the way around, and a few soft frost
+         patches bloom here and there near the edges, the way frost
+         forms on cold glass. Everything is translucent and light, so
+         the violet / deep-blue gradients still show through and the
+         circles read as chilled, not buried. The frost lives in the
+         circle's ::before / ::after, so it rides along with the orbit
+         translation (the orbit never rotates the content), and it
+         sits behind .circle-inner (position:relative), so the
+         ORAL / FINAL word and the date stay fully readable on top. */
+      .date-circle::before{
+        content:""; position:absolute; z-index:0; pointer-events:none;
+        inset:0; border-radius:50%;
+        background:
+          /* soft frost patches blooming near the edges */
+          radial-gradient(circle at 13% 20%, rgba(226,242,255,.30) 0 8%, transparent 15%),
+          radial-gradient(circle at 87% 16%, rgba(226,242,255,.26) 0 7%, transparent 14%),
+          radial-gradient(circle at 91% 72%, rgba(226,242,255,.24) 0 7%, transparent 14%),
+          radial-gradient(circle at 12% 80%, rgba(226,242,255,.22) 0 7%, transparent 14%),
+          radial-gradient(circle at 48% 5%, rgba(226,242,255,.28) 0 6%, transparent 12%),
+          radial-gradient(circle at 52% 96%, rgba(226,242,255,.20) 0 6%, transparent 12%),
+          /* a couple of tiny icy sparkles, kept faint */
+          radial-gradient(circle at 30% 12%, rgba(255,255,255,.55) 0 1.2%, transparent 2%),
+          radial-gradient(circle at 74% 88%, rgba(255,255,255,.45) 0 1.1%, transparent 1.9%),
+          /* frost creeping in from the rim all the way around */
+          radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 56%, rgba(216,236,255,.13) 74%, rgba(232,245,255,.32) 89%, rgba(248,252,255,.48) 100%);
+      }
+      /* The frozen rim itself: a thin bright icy ring on the very
+         edge with a soft cold glow bleeding just inside it */
+      .date-circle::after{
+        content:""; position:absolute; z-index:0; pointer-events:none;
+        inset:0; border-radius:50%;
+        box-shadow:
+          inset 0 0 0 2px rgba(238,247,255,.55),
+          inset 0 0 13px 3px rgba(208,233,255,.32),
+          inset 0 0 32px rgba(185,222,255,.16);
+      }
       @keyframes count-pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
 
       /* ---------- Space backdrop for the orbit area ----------
@@ -610,7 +657,7 @@
         position:fixed; inset:0; z-index:200;
         display:flex; align-items:center; justify-content:center;
         padding:20px 16px;
-        background:rgba(6,32,28,.72);
+        background:rgba(7,17,33,.74);
         backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
         opacity:1; transition:opacity .35s ease;
       }
@@ -785,8 +832,33 @@
         .sky-moon{ width:78px; height:78px; margin-left:-39px; }
       }
 
-      /* ---------- Magic guide: a little wizard running down the side ----------
-         A small wizard (hand-drawn SVG, see #magic-guide in the body)
+      /* ---------- Winter snowfall ----------
+         A gentle, quiet snowfall drifting over the whole page: small
+         soft flakes falling slowly with a light side-to-side sway,
+         generated by the script (see #snow-layer in the body). It is
+         purely decorative and never takes clicks, sits above the
+         content but below the guide and the overlays, and reads on
+         both themes — faint blue-white by day, softly glowing on the
+         dark winter night. Like the other effects the user asked for,
+         it is deliberately NOT gated on prefers-reduced-motion: his
+         device reports reduced motion, which is exactly what silently
+         killed earlier effects he explicitly requested. */
+      .snow-layer{ position:fixed; inset:0; z-index:130; pointer-events:none; overflow:hidden; }
+      .snow-flake{ position:absolute; top:-3vh; will-change:transform; animation:snow-fall linear infinite; }
+      .snow-dot{
+        display:block; border-radius:50%; background:#ffffff;
+        box-shadow:0 0 6px rgba(140,170,210,.55);
+        animation:snow-sway ease-in-out infinite alternate;
+      }
+      :root[data-theme="dark"] .snow-dot{ box-shadow:0 0 8px rgba(200,225,255,.85); }
+      @keyframes snow-fall{ to{ transform:translateY(108vh); } }
+      @keyframes snow-sway{
+        from{ transform:translateX(calc(var(--sway, 10px) * -1)); }
+        to{ transform:translateX(var(--sway, 10px)); }
+      }
+
+      /* ---------- Magic guide: a little Santa (بابا نويل) running down the side ----------
+         A small Santa (hand-drawn SVG, see #magic-guide in the body)
          who appears after "ابدأ" and keeps dashing downward along the
          side of the page with a trail of magic sparkles behind him, to
          make visitors curious to scroll to the end. His vertical spot
@@ -794,14 +866,15 @@
          near the bottom of the page, and tapping him smooth-scrolls to
          the next section. He sits on the inline-start edge (the right
          side in this RTL page), opposite the red side counter, small
-         enough not to cover content, and his gold/violet colours read
-         on both themes. Like the other effects the user asked for, the
+         enough not to cover content, and his red-and-white colours
+         read on both themes. Like the other effects the user asked
+         for, the
          motion is deliberately NOT gated on prefers-reduced-motion:
          his device reports reduced motion, which is exactly what
          silently killed earlier effects he explicitly requested. */
       .magic-guide{
         position:fixed; z-index:150; top:0; inset-inline-start:10px;
-        width:66px; pointer-events:none;
+        width:52px; pointer-events:none;
         transition:opacity .5s ease;
       }
       /* He is rendered from page load but lives UNDER the welcome
@@ -834,7 +907,7 @@
       .mg-bob{ display:block; animation:mg-bob .45s ease-in-out infinite alternate; transform-origin:50% 55%; }
       .mg-bob svg{
         display:block; width:100%; height:auto;
-        filter:drop-shadow(0 6px 10px rgba(76,29,149,.30)) drop-shadow(0 0 12px rgba(167,139,250,.45));
+        filter:drop-shadow(0 6px 10px rgba(120,20,10,.28)) drop-shadow(0 0 12px rgba(224,49,49,.35));
       }
       @keyframes mg-bob{
         from{ transform:rotate(-4.5deg) translateY(0); }
@@ -848,15 +921,16 @@
         0%,100%{ transform:translateY(0); opacity:.5; }
         50%{ transform:translateY(4px); opacity:1; }
       }
-      /* Sparkle trail particles (spawned by the script behind the
-         wizard; they float up and fade as he runs down) */
+      /* Snow-puff trail particles (spawned by the script behind
+         Santa; little soft snowballs that float up and melt away as
+         he runs down) */
       .mg-spark{
         position:fixed; z-index:149; pointer-events:none;
-        clip-path:polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+        border-radius:50%;
         will-change:transform, opacity;
       }
       @media (max-width:720px){
-        .magic-guide{ width:52px; inset-inline-start:6px; }
+        .magic-guide{ width:42px; inset-inline-start:6px; }
         .mg-chev{ width:16px; height:16px; }
       }
 
@@ -931,41 +1005,60 @@
       <svg class="sky-moon" viewBox="0 0 24 24" focusable="false"><path d="M20.4 14.4A8.5 8.5 0 1 1 9.6 3.6a7 7 0 0 0 10.8 10.8z"/></svg>
     </div>
 
-    <!-- ===== Magic guide: a little wizard who keeps running down the
-         side of the page with a sparkle trail, inviting visitors to
-         scroll to the end. Appears after "ابدأ"; tapping him scrolls
-         smoothly to the next section; he fades away at the bottom of
-         the page. Position and sparkles are driven by the script. ===== -->
+    <!-- ===== Winter snowfall: soft flakes drifting over the whole
+         page, generated by the script; purely decorative. ===== -->
+    <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+
+    <!-- ===== Magic guide: a little Santa (بابا نويل) who keeps running
+         down the side of the page with a trail of snow puffs behind
+         him, inviting visitors to scroll to the end. Appears after
+         "ابدأ"; tapping him scrolls smoothly to the next section; he
+         fades away at the bottom of the page. Position and snow puffs
+         are driven by the script. ===== -->
     <div class="magic-guide" id="magic-guide">
       <div class="mg-pos" id="mg-pos">
         <div class="mg-dash">
           <button class="mg-btn" id="mg-btn" type="button" aria-label="انزل لتحت — كمّل للقسم اللي بعده">
             <span class="mg-bob">
               <svg viewBox="0 0 84 100" focusable="false" aria-hidden="true">
-                <path d="M27 58 C16 64 13 78 17 92 L27 90 C24 78 24 67 27 58 Z" fill="#7c3aed" opacity=".85"/>
-                <ellipse cx="31" cy="93" rx="5.5" ry="3.2" fill="#241a02"/>
-                <ellipse cx="47" cy="94.5" rx="5.5" ry="3.2" fill="#241a02"/>
-                <path d="M38 57 C30 57 26 66 23.5 86 L23.5 91 L52.5 91 L52.5 86 C50 66 46 57 38 57 Z" fill="#4c1d95"/>
-                <path d="M38 57 L32.5 91 L43.5 91 Z" fill="#6d28d9" opacity=".65"/>
-                <rect x="24.5" y="75" width="27" height="4.5" rx="2" fill="#f2b63d"/>
-                <path d="M49 63 L59 58" stroke="#4c1d95" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-                <path d="M58 59 L73 36" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-                <circle cx="59.5" cy="57.5" r="3.4" fill="#ffdcb8"/>
-                <path d="M28 63 L18 55" stroke="#4c1d95" stroke-width="6.5" stroke-linecap="round" fill="none"/>
-                <circle cx="17" cy="54" r="3.3" fill="#ffdcb8"/>
-                <circle cx="38" cy="46" r="12.5" fill="#ffdcb8"/>
-                <ellipse cx="28.6" cy="50.5" rx="2.7" ry="1.8" fill="#ffb59d" opacity=".85"/>
-                <ellipse cx="47.4" cy="50.5" rx="2.7" ry="1.8" fill="#ffb59d" opacity=".85"/>
-                <circle cx="33.4" cy="45" r="1.8" fill="#2b2118"/>
-                <circle cx="42.6" cy="45" r="1.8" fill="#2b2118"/>
-                <path d="M34 51.5 Q38 55 42 51.5" stroke="#8a4b2a" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-                <path d="M38 1 C44 11 47.5 21 52.5 33 L23.5 33 C26.5 21 31 9 38 1 Z" fill="#6d28d9"/>
-                <path d="M27.5 26.5 L48.5 26.5 L50.5 33 L25.5 33 Z" fill="#f2b63d"/>
-                <ellipse cx="38" cy="34.5" rx="23.5" ry="6" fill="#4c1d95"/>
-                <path d="M38 10 L39.6 14.2 L44 14.4 L40.6 17.2 L41.8 21.5 L38 19 L34.2 21.5 L35.4 17.2 L32 14.4 L36.4 14.2 Z" fill="#ffd968"/>
-                <path d="M74 24 L76.1 29.6 L82 30 L77.4 33.6 L78.7 39.4 L74 36.2 L69.3 39.4 L70.6 33.6 L66 30 L71.9 29.6 Z" fill="#f2b63d" stroke="#e9a426" stroke-width="1"/>
-                <path d="M59 14 L60.6 18.4 L65 20 L60.6 21.6 L59 26 L57.4 21.6 L53 20 L57.4 18.4 Z" fill="#ffd968"/>
-                <path d="M63 44 L63.9 46.6 L66.5 47.5 L63.9 48.4 L63 51 L62.1 48.4 L59.5 47.5 L62.1 46.6 Z" fill="#a78bfa"/>
+                <circle cx="17" cy="38" r="10.5" fill="#9c6b30"/>
+                <path d="M17 27.5 C15 31 15 34 17 36 C19 34 19 31 17 27.5 Z" fill="#7c5223"/>
+                <ellipse cx="31" cy="93" rx="5.5" ry="3.2" fill="#26221e"/>
+                <ellipse cx="47" cy="94.5" rx="5.5" ry="3.2" fill="#26221e"/>
+                <path d="M38 57 C30 57 26 66 23.5 86 L23.5 91 L52.5 91 L52.5 86 C50 66 46 57 38 57 Z" fill="#c22418"/>
+                <path d="M35.2 57 L40.8 57 L41.6 91 L34.4 91 Z" fill="#f7f3ea"/>
+                <path d="M23.5 84.5 L52.5 84.5 L52.5 91 L23.5 91 Z" fill="#f7f3ea"/>
+                <rect x="24.5" y="71.5" width="27" height="5.6" fill="#26221e"/>
+                <rect x="33.8" y="70.6" width="8.4" height="7.4" rx="1.6" fill="#f2b63d"/>
+                <rect x="36" y="72.8" width="4" height="3.2" rx="1" fill="#26221e"/>
+                <path d="M49 62 L61 50" stroke="#a81e0c" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                <circle cx="61.5" cy="49" r="4" fill="#f7f3ea"/>
+                <circle cx="64" cy="45.5" r="3.2" fill="#ffdcb8"/>
+                <rect x="57" y="30" width="15" height="12" rx="1.5" fill="#0d6e63"/>
+                <rect x="63" y="30" width="3" height="12" fill="#f2b63d"/>
+                <rect x="57" y="34.5" width="15" height="3" fill="#f2b63d"/>
+                <ellipse cx="61" cy="28.6" rx="2.6" ry="1.7" fill="#f2b63d" transform="rotate(-24 61 28.6)"/>
+                <ellipse cx="68" cy="28.6" rx="2.6" ry="1.7" fill="#f2b63d" transform="rotate(24 68 28.6)"/>
+                <path d="M28 63 L18 56" stroke="#a81e0c" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+                <circle cx="17.5" cy="55" r="3.8" fill="#f7f3ea"/>
+                <circle cx="15.5" cy="52.5" r="3.1" fill="#ffdcb8"/>
+                <circle cx="38" cy="45" r="12.5" fill="#ffdcb8"/>
+                <path d="M38 4 C44 13 47.5 22 52.5 33 L23.5 33 C26.5 22 31 11 38 4 Z" fill="#c22418"/>
+                <path d="M38 12.5 L39.3 15.7 L42.5 17 L39.3 18.3 L38 21.5 L36.7 18.3 L33.5 17 L36.7 15.7 Z" fill="#ffffff" opacity=".9"/>
+                <circle cx="38" cy="4.5" r="4.3" fill="#f7f3ea"/>
+                <ellipse cx="38" cy="34" rx="23" ry="5.8" fill="#f7f3ea"/>
+                <path d="M25.5 42 C24 56 28 66.5 38 67 C48 66.5 52 56 50.5 42 C47 48.5 42.5 51 38 51 C33.5 51 29 48.5 25.5 42 Z" fill="#f7f3ea"/>
+                <circle cx="38" cy="47.5" r="2.7" fill="#f2a18c"/>
+                <ellipse cx="33.3" cy="50.3" rx="3.6" ry="2" fill="#ffffff" transform="rotate(-14 33.3 50.3)"/>
+                <ellipse cx="42.7" cy="50.3" rx="3.6" ry="2" fill="#ffffff" transform="rotate(14 42.7 50.3)"/>
+                <ellipse cx="28.8" cy="47.5" rx="2.6" ry="1.7" fill="#ff9d8a" opacity=".55"/>
+                <ellipse cx="47.2" cy="47.5" rx="2.6" ry="1.7" fill="#ff9d8a" opacity=".55"/>
+                <circle cx="33.4" cy="43.5" r="1.8" fill="#2b2118"/>
+                <circle cx="42.6" cy="43.5" r="1.8" fill="#2b2118"/>
+                <path d="M30.3 39.8 Q33.4 38 36.5 39.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M39.5 39.8 Q42.6 38 45.7 39.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M78 10 L79.2 14.8 L84 16 L79.2 17.2 L78 22 L76.8 17.2 L72 16 L76.8 14.8 Z" fill="#f2b63d"/>
+                <path d="M57 5 L57.9 8.1 L61 9 L57.9 9.9 L57 13 L56.1 9.9 L53 9 L56.1 8.1 Z" fill="#ffd968"/>
               </svg>
             </span>
             <svg class="mg-chev" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M4 8 L12 16 L20 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
@@ -1487,7 +1580,7 @@
             setTimeout(function(){ welcome.hidden = true; }, 360);
             // Page is now revealed: start the magical count-up in the side panel
             setTimeout(runCounters, 380);
-            // …and let the little wizard out to run down the side
+            // …and let little Santa out to run down the side
             setTimeout(showGuide, 550);
           };
           welcomeStart.addEventListener('click', function(){
@@ -1566,6 +1659,37 @@
             setTimeout(function(){ document.documentElement.classList.remove('theming'); }, 500);
           });
         }
+
+        // ---- Winter snowfall: soft flakes drifting over the whole
+        // ---- page for a calm, nostalgic winter feel. Each flake is a
+        // ---- falling wrapper (linear, top to bottom) carrying a dot
+        // ---- that sways side to side; sizes, speeds, sway and start
+        // ---- offsets are randomised per flake, with negative delays
+        // ---- so the snow is already falling when the page opens.
+        // ---- Fewer, smaller flakes on narrow screens.
+        (function(){
+          var layer = document.getElementById('snow-layer');
+          if(!layer) return;
+          var count = window.innerWidth < 720 ? 20 : 32;
+          for(var i = 0; i < count; i++){
+            var f = document.createElement('span');
+            f.className = 'snow-flake';
+            var d = document.createElement('i');
+            d.className = 'snow-dot';
+            var size = (2.5 + Math.random() * 4.5).toFixed(1);
+            d.style.width = size + 'px';
+            d.style.height = size + 'px';
+            d.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+            d.style.animationDuration = (2.4 + Math.random() * 2.2).toFixed(2) + 's';
+            d.style.animationDelay = (-Math.random() * 3).toFixed(2) + 's';
+            f.style.left = (Math.random() * 99).toFixed(1) + '%';
+            f.style.setProperty('--sway', (6 + Math.random() * 11).toFixed(0) + 'px');
+            f.style.animationDuration = (11 + Math.random() * 11).toFixed(1) + 's';
+            f.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+            f.appendChild(d);
+            layer.appendChild(f);
+          }
+        })();
 
         // ---- Space backdrop: twinkling stars scattered behind the two
         // ---- orbiting circles (the planets are plain HTML/CSS in
@@ -1856,7 +1980,7 @@
         // If there is no welcome overlay, start right away
         if(!document.getElementById('welcome')){ runCounters(); showGuide(); }
 
-        // ---- Magic guide wizard: runs down the side of the page ----
+        // ---- Magic guide Santa (بابا نويل): runs down the side of the page ----
         // ---- He appears once the welcome overlay closes (showGuide is
         // ---- called from closeWelcome above). His vertical position
         // ---- follows the scroll progress, so the further you scroll
@@ -1869,7 +1993,7 @@
         var mgBtn = document.getElementById('mg-btn');
         var mgSparks = document.getElementById('mg-sparks');
         var guideShown = false;
-        var MG_COLORS = ['#f2b63d', '#ffd968', '#a78bfa', '#5eead4'];
+        var MG_COLORS = ['#ffffff', '#ffffff', '#ffd968', '#ffe3e3'];
 
         function guideProgress(){
           var doc = document.documentElement;
@@ -1896,7 +2020,7 @@
           s.style.width = size + 'px';
           s.style.height = size + 'px';
           s.style.background = MG_COLORS[Math.floor(Math.random() * MG_COLORS.length)];
-          s.style.boxShadow = '0 0 7px rgba(242,182,61,.65)';
+          s.style.boxShadow = '0 0 7px rgba(190,215,245,.8)';
           s.style.left = (r.left + r.width * (0.12 + Math.random() * 0.76)) + 'px';
           s.style.top = (r.top + Math.random() * r.height * 0.55) + 'px';
           mgSparks.appendChild(s);
