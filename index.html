@@ -440,7 +440,16 @@
       .new-badge{
         background:var(--coral); color:#fff; font-size:11.5px; font-weight:800; line-height:1.6;
         padding:1px 9px; border-radius:999px;
+        direction:ltr; unicode-bidi:isolate; letter-spacing:.04em;
       }
+      /* The NEW marker on the final schedule gently pulses so visitors
+         notice the newly added table; it stops as soon as they open it */
+      .new-badge.pulse{ animation:new-pulse 1.6s ease-in-out infinite; }
+      @keyframes new-pulse{
+        0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(217,72,31,.45); }
+        50%{ transform:scale(1.1); box-shadow:0 0 0 6px rgba(217,72,31,0); }
+      }
+      .sched-head h2 .new-badge{ font-size:12.5px; vertical-align:middle; margin-inline-start:8px; }
       .sched[hidden]{ display:none; }
 
       /* ---------- Search ----------
@@ -1219,7 +1228,7 @@
       <!-- ===== Final exam schedule (official table) ===== -->
       <section class="sched" id="final-sched" aria-label="جدول امتحانات الفاينل" hidden>
         <div class="sched-head">
-          <h2>🗓️ جدول امتحانات الفاينل</h2>
+          <h2>🗓️ جدول امتحانات الفاينل <span class="new-badge">NEW</span></h2>
           <p class="uni">جامعة طنطا — كلية الآداب — برنامج اللغة الإنجليزية والترجمة</p>
         </div>
         <div class="sched-meta">
@@ -1305,7 +1314,7 @@
         <button class="fbtn" data-filter="final" aria-pressed="false">الفاينل</button>
         <button class="fbtn" data-filter="sheet" aria-pressed="false">الشيت</button>
         <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي</button>
-        <button class="fbtn sched-toggle" id="final-sched-toggle" type="button" aria-expanded="false" aria-controls="final-sched">جدول الفاينل</button>
+        <button class="fbtn sched-toggle" id="final-sched-toggle" type="button" aria-expanded="false" aria-controls="final-sched">جدول الفاينل <span class="new-badge pulse" id="final-new-badge">NEW</span></button>
       </div>
 
       <!-- ===== Doctor cards ===== -->
@@ -2360,6 +2369,10 @@
             var opening = finalSched.hidden;
             finalSched.hidden = !opening;
             finalSchedToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            // Once the visitor opens the final schedule, the NEW badge
+            // stops pulsing (it has done its job of drawing the eye)
+            var nb = document.getElementById('final-new-badge');
+            if(nb) nb.classList.remove('pulse');
             if(opening) finalSched.scrollIntoView({ behavior:'smooth', block:'start' });
           });
         }
