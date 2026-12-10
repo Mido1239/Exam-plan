@@ -1119,12 +1119,12 @@
               <div class="when">يوم الأربعاء</div>
             </div>
           </div>
-        <div class="date-circle b" aria-label="الفاينل FINAL — ٢٦ / ١٢ يوم السبت">
+        <div class="date-circle b" aria-label="الفاينل FINAL — ٢٧ / ١٢ يوم الأحد">
             <div class="circle-inner">
               <div class="circle-word" lang="en">FINAL</div>
               <div class="circle-sep" aria-hidden="true"></div>
-              <div class="date-big">٢٦ / ١٢</div>
-              <div class="when">يوم السبت</div>
+              <div class="date-big">٢٧ / ١٢</div>
+              <div class="when">يوم الأحد</div>
             </div>
         </div>
       </section>
@@ -1216,6 +1216,66 @@
         </div>
       </section>
 
+      <!-- ===== Final exam schedule (official table) ===== -->
+      <section class="sched" id="final-sched" aria-label="جدول امتحانات الفاينل" hidden>
+        <div class="sched-head">
+          <h2>🗓️ جدول امتحانات الفاينل</h2>
+          <p class="uni">جامعة طنطا — كلية الآداب — برنامج اللغة الإنجليزية والترجمة</p>
+        </div>
+        <div class="sched-meta">
+          <span class="mchip day">فترة صباحية: من ٩:٠٠ صباحًا إلى ١١:٠٠ ظهرًا</span>
+          <span class="mchip">المستوى الثاني</span>
+          <span class="mchip">الفصل الدراسي الأول ٢٠٢٦/٢٠٢٧</span>
+          <span class="mchip">٦ أيام امتحانات</span>
+        </div>
+        <div class="sched-table-wrap">
+          <table class="sched-table">
+            <thead>
+              <tr>
+                <th scope="col">اليوم والتاريخ</th>
+                <th scope="col">المادة</th>
+                <th scope="col">التوقيت</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الأحد ٢٧/١٢/٢٠٢٦</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">شعر (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الثلاثاء ٢٩/١٢/٢٠٢٦</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">مهارات الكتابة</span></td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الخميس ٣١/١٢/٢٠٢٦</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">الترجمة من الإنجليزية إلى العربية (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الأحد ٣/١/٢٠٢٧</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">قواعد اللغة الإنجليزية (٢)</span></td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الثلاثاء ٥/١/٢٠٢٧</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">أدب وحضارة كلاسيكية</span></td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+              <tr>
+                <td data-label="اليوم والتاريخ"><span class="subj">الأحد ١٠/١/٢٠٢٧</span></td>
+                <td class="subj-cell" data-label="المادة"><span class="subj">مادة اختيارية:</span><br />١- نصوص للتحليل النقدي<br />٢- اللغة العربية (٢)</td>
+                <td data-label="التوقيت"><span class="time-badge">٩ – ١١ صباحًا</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sched-note">
+          <p><b>الفترة الصباحية:</b> كل الامتحانات من الساعة <b>٩:٠٠ صباحًا</b> إلى الساعة <b>١١:٠٠ ظهرًا</b>.</p>
+        </div>
+      </section>
+
       <!-- ===== Search: a working search over the cards and FAQ (the oral schedule is excluded) ===== -->
       <div class="searchbar" role="search">
         <div class="search-field">
@@ -1245,6 +1305,7 @@
         <button class="fbtn" data-filter="final" aria-pressed="false">الفاينل</button>
         <button class="fbtn" data-filter="sheet" aria-pressed="false">الشيت</button>
         <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي</button>
+        <button class="fbtn sched-toggle" id="final-sched-toggle" type="button" aria-expanded="false" aria-controls="final-sched">جدول الفاينل</button>
       </div>
 
       <!-- ===== Doctor cards ===== -->
@@ -2285,6 +2346,21 @@
             sched.hidden = !opening;
             schedToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
             if(opening) sched.scrollIntoView({ behavior:'smooth', block:'start' });
+          });
+        }
+
+        // ---- Final schedule toggle: hidden until the "جدول الفاينل" button is pressed ----
+        var finalSchedToggle = document.getElementById('final-sched-toggle');
+        var finalSched = document.getElementById('final-sched');
+        if(finalSchedToggle && finalSched){
+          // Place the final schedule right under the oral schedule (or the filter bar)
+          var anchor = document.getElementById('oral-sched') || document.querySelector('.filterbar');
+          if(anchor && anchor.nextSibling !== finalSched) anchor.after(finalSched);
+          finalSchedToggle.addEventListener('click', function(){
+            var opening = finalSched.hidden;
+            finalSched.hidden = !opening;
+            finalSchedToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            if(opening) finalSched.scrollIntoView({ behavior:'smooth', block:'start' });
           });
         }
 
