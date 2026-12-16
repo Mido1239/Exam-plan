@@ -200,6 +200,95 @@
           inset 0 0 13px 3px rgba(208,233,255,.32),
           inset 0 0 32px rgba(185,222,255,.16);
       }
+      /* ---------- Oral exam: PASSED (crossed out) ----------
+         The oral exam (16/12) is done, so everywhere it appears it is
+         struck through in red and stamped PASSED in green: the big
+         ORAL circle gets a diagonal slash with a rotated PASSED
+         stamp across it, the red counter shows PASSED instead of a
+         day count, and the oral card rows, filter/schedule buttons,
+         oral schedule heading and welcome chip carry the same struck
+         label + PASSED badge. The final is untouched and stays the
+         focus. Everything still works exactly as before (orbit,
+         filters, schedule toggles, search, counter explosion). */
+      s{ text-decoration:line-through; text-decoration-color:#e0341f; text-decoration-thickness:2.5px; text-decoration-skip-ink:none; }
+      .passed-badge{
+        display:inline-block; direction:ltr; unicode-bidi:isolate;
+        background:#15803d; color:#ecfdf5;
+        font-family:"Cairo",sans-serif; font-size:11.5px; font-weight:900;
+        letter-spacing:.07em; line-height:1.7;
+        padding:0 9px; border-radius:999px; white-space:nowrap;
+        box-shadow:inset 0 0 0 1.5px rgba(236,253,245,.35);
+        vertical-align:middle;
+      }
+      :root[data-theme="dark"] .passed-badge{ background:#16a34a; }
+      /* The ORAL circle: content dimmed and struck, a red slash
+         across the whole circle, and the PASSED stamp on top of it.
+         Both ride the orbit with the circle. */
+      .date-circle.oral.passed .circle-inner{ opacity:.7; filter:saturate(.5); }
+      .date-circle.oral.passed .circle-word,
+      .date-circle.oral.passed .date-big,
+      .date-circle.oral.passed .when{
+        text-decoration:line-through; text-decoration-color:#ff5252;
+        text-decoration-thickness:.09em; text-decoration-skip-ink:none;
+      }
+      .passed-slash{
+        position:absolute; z-index:2; left:50%; top:50%;
+        width:116%; height:7px; border-radius:999px; pointer-events:none;
+        background:linear-gradient(90deg, rgba(255,59,48,0), #ff3b30 14%, #ff3b30 86%, rgba(255,59,48,0));
+        transform:translate(-50%,-50%) rotate(-16deg);
+        box-shadow:0 2px 12px rgba(255,59,48,.5);
+      }
+      .passed-stamp{
+        position:absolute; z-index:3; left:50%; top:50%; pointer-events:none;
+        transform:translate(-50%,-50%) rotate(-14deg);
+        direction:ltr; white-space:nowrap;
+        font-family:"Cairo",sans-serif; font-weight:900;
+        font-size:clamp(23px,6.5vw,38px); letter-spacing:.13em; line-height:1.35;
+        color:#4ade80; background:rgba(5,32,19,.66);
+        border:4px solid #4ade80; border-radius:10px;
+        outline:2px solid rgba(74,222,128,.5); outline-offset:3px;
+        padding:1px 14px 3px 19px;
+        box-shadow:0 12px 28px rgba(0,0,0,.38), inset 0 0 20px rgba(74,222,128,.20);
+        text-shadow:0 0 16px rgba(74,222,128,.5);
+      }
+      /* Red counter: the oral slot is stamped PASSED, no day count */
+      .sc-item.sc-passed .sc-name{ opacity:.88; }
+      .sc-item.sc-passed .sc-name s{ text-decoration-color:#ffd968; }
+      .sc-num.sc-passed-word{
+        direction:ltr; font-size:20px; letter-spacing:.05em; color:#a7f3c9;
+        text-shadow:0 0 14px rgba(74,222,128,.55); white-space:nowrap;
+      }
+      @media (max-width:720px){ .sc-num.sc-passed-word{ font-size:17px; } }
+      /* Oral rows in the cards: struck tag, PASSED badge, muted and
+         lightly struck content (still readable as an archive) */
+      .row.tag-oral{ flex-wrap:wrap; }
+      .row.tag-oral > p, .row.tag-oral > div{ flex:1 1 150px; color:var(--muted); }
+      .row.tag-oral p, .row.tag-oral li{
+        text-decoration:line-through;
+        text-decoration-color:rgba(224,52,31,.6);
+        text-decoration-thickness:1.5px;
+        text-decoration-skip-ink:none;
+      }
+      :root[data-theme="dark"] .row.tag-oral p,
+      :root[data-theme="dark"] .row.tag-oral li{ text-decoration-color:rgba(255,82,82,.65); }
+      .row.tag-oral .tag{ opacity:.78; }
+      .row.tag-oral .passed-badge{ margin-top:3px; }
+      /* Filter / schedule buttons keep working, labels struck */
+      .fbtn .passed-badge{ margin-inline-start:2px; }
+      /* Oral schedule: struck heading + badge, table dimmed */
+      .sched.passed-sched .sched-meta,
+      .sched.passed-sched .sched-table-wrap,
+      .sched.passed-sched .sched-note{ opacity:.68; }
+      .sched-head h2 .passed-badge{ font-size:12.5px; margin-inline-start:6px; }
+      .sched-head h2 s{ text-decoration-color:#ff5252; text-decoration-thickness:3px; }
+      /* Welcome chip: ghost chip, struck, with the PASSED badge */
+      .welcome .w-chip.passed-chip{
+        background:rgba(255,255,255,.14); color:#e6f3ef;
+        border:1.5px solid rgba(255,255,255,.3);
+      }
+      .welcome .w-chip.passed-chip s{ text-decoration-color:#ff5252; }
+      .welcome .w-chip .passed-badge{ margin-inline-start:4px; }
+      .welcome .w-desc s{ text-decoration-color:#ff5252; }
       @keyframes count-pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
 
       /* ---------- Space backdrop for the orbit area ----------
@@ -566,7 +655,6 @@
       /* Final box outlined in red in every card */
       .row.tag-final{ border:2px solid #dc2626; }
       :root[data-theme="dark"] .row.tag-final{ border-color:#ff5252; }
-      .tag-sheet .tag{ background:var(--coral-soft); color:var(--coral); }
       .row p{ margin:0; font-size:15px; }
       .row p b{ font-weight:700; }
       .row .en{ direction:ltr; unicode-bidi:embed; font-weight:600; }
@@ -1093,11 +1181,10 @@
         <p class="w-prog">برنامج اللغة الإنجليزية والترجمة</p>
         <p class="w-uni">كلية الآداب — جامعة طنطا</p>
         <span class="w-term">الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧</span>
-        <p class="w-desc">الموقع ده معمول مخصوص لطلبة المستوى الثاني — هتلاقي فيه مواعيد وجدول <b>الشفوي</b> و<b>الفاينل</b> وكل تفاصيل <b>الشيتات</b> لكل مادة، في مكان واحد.</p>
+        <p class="w-desc">الموقع ده معمول مخصوص لطلبة المستوى الثاني — هتلاقي فيه مواعيد وجدول <b><s>الشفوي</s></b> و<b>الفاينل</b> وتفاصيل كل مادة، في مكان واحد.</p>
         <div class="w-chips">
-          <span class="w-chip">🗣️ الشفوي ١٦ / ١٢</span>
+          <span class="w-chip passed-chip"><s>🗣️ الشفوي ١٦ / ١٢</s> <span class="passed-badge" lang="en">PASSED ✓</span></span>
           <span class="w-chip">✍️ الفاينل ٢٦ / ١٢</span>
-          <span class="w-chip alt">📄 الشيتات</span>
         </div>
         <button class="welcome-start" id="welcome-start" type="button">ابدأ ←</button>
       </div>
@@ -1120,13 +1207,15 @@
           <span class="planet planet-neptune"></span>
           <span class="planet planet-mars"></span>
         </div>
-        <div class="date-circle oral" aria-label="الامتحان الشفوي ORAL — ١٦ / ١٢ يوم الأربعاء">
+        <div class="date-circle oral passed" aria-label="الامتحان الشفوي ORAL — ١٦ / ١٢ يوم الأربعاء — PASSED، الامتحان خلص">
             <div class="circle-inner">
               <div class="circle-word" lang="en">ORAL</div>
               <div class="circle-sep" aria-hidden="true"></div>
               <div class="date-big">١٦ / ١٢</div>
               <div class="when">يوم الأربعاء</div>
             </div>
+            <span class="passed-slash" aria-hidden="true"></span>
+            <span class="passed-stamp" lang="en" aria-hidden="true">PASSED ✓</span>
           </div>
         <div class="date-circle b" aria-label="الفاينل FINAL — ٢٧ / ١٢ يوم الأحد">
             <div class="circle-inner">
@@ -1145,10 +1234,10 @@
            Hovering or tapping it runs the explosion sequence. ===== -->
       <aside class="side-counter" id="side-counter" aria-label="العدّاد التنازلي للأيام المتبقية">
         <div class="sc-inner" id="sc-inner">
-        <div class="sc-item" id="sc-oral-item">
-          <span class="sc-name">الشفوي</span>
-          <span class="sc-num" id="sc-oral-num">٠</span>
-          <span class="sc-cap" id="sc-oral-cap">يوم متبقّي</span>
+        <div class="sc-item sc-passed" id="sc-oral-item">
+          <span class="sc-name"><s>الشفوي</s></span>
+          <span class="sc-num sc-msg sc-passed-word" id="sc-oral-num" lang="en">PASSED ✓</span>
+          <span class="sc-cap" id="sc-oral-cap">✔️ الامتحان خلص</span>
         </div>
         <div class="sc-div" aria-hidden="true"></div>
         <div class="sc-item" id="sc-final-item">
@@ -1161,9 +1250,9 @@
       </div>
 
       <!-- ===== Oral exam schedule (official table) ===== -->
-      <section class="sched" id="oral-sched" aria-label="جدول جلسات الشفوي" hidden>
+      <section class="sched passed-sched" id="oral-sched" aria-label="جدول جلسات الشفوي" hidden>
         <div class="sched-head">
-          <h2>🗓️ جدول جلسات الشفوي</h2>
+          <h2><s>🗓️ جدول جلسات الشفوي</s> <span class="passed-badge" lang="en">PASSED ✓</span></h2>
           <p class="uni">جامعة طنطا — كلية الآداب — برنامج اللغة الإنجليزية والترجمة</p>
         </div>
         <div class="sched-meta">
@@ -1310,10 +1399,9 @@
       <div class="filterbar" role="group" aria-label="تصفية حسب نوع الامتحان">
         <span class="flabel">ركّز على:</span>
         <button class="fbtn" data-filter="all" aria-pressed="true">الكل</button>
-        <button class="fbtn" data-filter="oral" aria-pressed="false">الشفوي</button>
+        <button class="fbtn" data-filter="oral" aria-pressed="false"><s>الشفوي</s> <span class="passed-badge" lang="en">PASSED ✓</span></button>
         <button class="fbtn" data-filter="final" aria-pressed="false">الفاينل</button>
-        <button class="fbtn" data-filter="sheet" aria-pressed="false">الشيت</button>
-        <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched">جدول الشفوي</button>
+        <button class="fbtn sched-toggle" id="sched-toggle" type="button" aria-expanded="false" aria-controls="oral-sched"><s>جدول الشفوي</s> <span class="passed-badge" lang="en">PASSED ✓</span></button>
         <button class="fbtn sched-toggle" id="final-sched-toggle" type="button" aria-expanded="false" aria-controls="final-sched">جدول الفاينل <span class="new-badge pulse" id="final-new-badge">NEW</span></button>
       </div>
 
@@ -1330,7 +1418,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>قراءة</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span>
               <div style="flex:1">
                 <p>سؤالان مقالي (عناوين كبيرة) + <b>٩</b> أسئلة <span class="en">MCQ</span></p>
@@ -1347,12 +1435,6 @@
                 </div>
               </div>
             </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنطبع الشيت من صفحة <b>٥٢</b> لـ <b>٦٠</b> — ومقالي عن: <span class="en">relation between English spelling and pronunciation</span></p>
-                <div class="chips"><span class="chip">Pages 52 – 60</span></div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1366,17 +1448,8 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>أي قطعة — تقراها عادي</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>أي قطعة — تقراها عادي</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنطبع أول <b>خمس صفحات</b>، لحد سؤال <b>٢٥</b></p>
-                <div class="bignums">
-                  <div class="bignum"><span class="num">5</span><span class="cap">صفحات — طباعة</span></div>
-                  <div class="bignum"><span class="num">٢٥</span><span class="cap">لحد سؤال</span></div>
-                </div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1390,7 +1463,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>قراءة</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span>
               <div style="flex:1">
                 <p><b>١٨</b> <span class="en">MCQ</span> + <b>٣</b> أسئلة مقالي — والمقالي عن ٣ مواضيع، هتختار <b>اتنين من التلاتة</b>:</p>
@@ -1408,10 +1481,6 @@
                 </div>
               </div>
             </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div><p>هنطبع الشيت اللي في أول الكتاب — الصفحات <b>٢ و٣ و٤ و٥</b></p>
-              <div class="chips"><span class="chip">Pages 2 – 5</span></div></div>
-            </div>
           </div>
         </article>
 
@@ -1425,7 +1494,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس — أخف مادة في الشفوي</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>قراءة بس — أخف مادة في الشفوي</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span>
               <div style="flex:1">
                 <p><b>٩</b> أسئلة <span class="en">MCQ</span> بـ <b>١٨ درجة</b> — من الملفات اللي في الجروب.</p>
@@ -1443,12 +1512,6 @@
                 </div>
               </div>
             </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنحل أسئلة قصة <span class="en">Cat in the Rain</span> — أول <b>٤ صفحات</b></p>
-                <div class="chips"><span class="chip">Cat in the Rain</span><span class="chip">First 4 pages</span></div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1462,7 +1525,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span>
               <div>
                 <p>أسئلة <b>آخر الكتاب</b> — <b>صح أو غلط</b>، <b>جملتين لكل طالب</b>.</p>
                 <p style="margin-top:6px">وهي أصلاً <b>محلولة ومقدمة مع كراسة التدريبات</b>.</p>
@@ -1482,12 +1545,6 @@
                 <p style="margin-top:6px">+ <b>الحاجات اللي فيها نقاط</b></p>
               </div>
             </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنطبع الشيت — الصفحات من <b>١٣٦</b> لـ <b>١٣٩</b></p>
-                <div class="chips"><span class="chip">Pages 136 – 139</span></div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1501,7 +1558,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة بس</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>قراءة بس</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span>
               <div style="flex:1">
                 <p>جزء د. سارة من الأدب الكلاسيكي بـ <b>٣٠ درجة</b>:</p>
@@ -1521,16 +1578,6 @@
                 </div>
               </div>
             </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنطبع أول <b>١٠ أسئلة</b> — الصفحات <b>٢٥١ و٢٥٢ و٢٥٣</b></p>
-                <div class="bignums">
-                  <div class="bignum"><span class="num">١٠</span><span class="cap">أول أسئلة</span></div>
-                  <div class="bignum"><span class="num">251–253</span><span class="cap">صفحات</span></div>
-                </div>
-                <div class="chips"><span class="chip">Pages 251, 252, 253</span></div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1544,14 +1591,8 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span><p>قراءة</p></div>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span><p>قراءة</p></div>
             <div class="row tag-final"><span class="tag">فاينل</span><p class="missing">مش مذكور في الخطة الحالية</p></div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>هنطبع <b>الشيت كامل</b> — ليهم شيت <b>منفصل عن الكتاب</b></p>
-                <div class="chips"><span class="chip">Full sheet</span><span class="chip">Separate from book</span></div>
-              </div>
-            </div>
           </div>
         </article>
 
@@ -1565,7 +1606,7 @@
             </div>
           </div>
           <div class="rows">
-            <div class="row tag-oral"><span class="tag">شفوي</span>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span>
               <div>
                 <p>احتمال تطلب منكم تقروا من جزء بتحدده وقتها («افتحوا صفحة كذا»)، لأنها بتقيس مهارة <b>القراءة والنطق</b>. ولو مفيش وقت هتسأل في جزء محدد.</p>
               </div>
@@ -1587,12 +1628,6 @@
                   <div class="legend"><span>الترجمة: ٤٢ درجة (٢٢ + ١٠ + ١٠) — إنجليزي لعربي</span><span>الـ MCQ: ١٨ درجة (٩ أسئلة × درجتين)</span><span>المجموع: ٦٠ درجة</span></div>
                 </div>
                 <p class="note" style="margin-top:8px"><b>المطلوب في الفاينل:</b> معانا في المنهج <span class="en">Ch. 4</span> بس، اللي هو من <span class="en">p.66</span> لـ <span class="en">p.83</span>، + <b>الخمس ترجمات</b>. الأجزاء الأولى والتانية والتالتة مش معاكم، لأنكم اتمتحنتوا فيها في الميد تيرم، والجزء الرابع نظري بيتفهم مش بيتحفظ. والخمس نصوص تقروهم كاملين: أي نص بدأوه في المحاضرات لازم تكمّلوه لآخره، وأي نص ما بدأوهوش خالص مش مطلوب.</p>
-              </div>
-            </div>
-            <div class="row tag-sheet"><span class="tag">شيت</span>
-              <div>
-                <p>الشيت من صفحة <b>١٨٧</b> لـ <b>١٩٠</b></p>
-                <div class="chips"><span class="chip">Pages 187 – 190</span></div>
               </div>
             </div>
           </div>
@@ -1622,7 +1657,7 @@
                 </ul>
               </div>
             </div>
-            <div class="row tag-oral"><span class="tag">شفوي</span>
+            <div class="row tag-oral"><span class="tag"><s>شفوي</s></span><span class="passed-badge" lang="en">PASSED ✓</span>
               <div>
                 <p>أسئلة في <b>الإملاء</b> و<b>الإعراب</b>، ومن أمثلتها:</p>
                 <ul class="topics-list">
@@ -1920,7 +1955,14 @@
         function runCounters(){
           if(countersStarted) return;
           countersStarted = true;
-          startCounter(setupCounter('sc-oral', new Date(2026, 11, 16), '\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0627\u0644\u0634\u0641\u0648\u064a'), 0);
+          // The oral exam is done: its counter slot is stamped PASSED
+          // for good (no day count), while the final keeps counting.
+          // The explosion trick only animates counters with days > 0,
+          // so the PASSED stamp survives it untouched.
+          var oralCfg = setupCounter('sc-oral', new Date(2026, 11, 16), 'الامتحان الشفوي');
+          if(oralCfg.item) oralCfg.item.setAttribute('aria-label', 'الامتحان الشفوي — PASSED، الامتحان خلص');
+          if(oralCfg.num){ oralCfg.num.textContent = 'PASSED ✓'; oralCfg.num.classList.add('sc-msg', 'sc-passed-word'); }
+          if(oralCfg.cap) oralCfg.cap.textContent = '✔️ الامتحان خلص';
           startCounter(setupCounter('sc-final', new Date(2026, 11, 26), '\u0627\u0644\u0641\u0627\u064a\u0646\u0644'), 300);
         }
         // ---- Side counter party trick: hover (mouse) or tap (phone)
