@@ -15,6 +15,11 @@
         else{ try{ if(window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; }catch(e){} }
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.style.colorScheme = t;
+        // The self-destruct show starts the moment the page opens:
+        // mark the document as decaying before first paint so the
+        // visitor never sees a clean page flash first. The main
+        // script runs the show — and the site is never restored.
+        document.documentElement.classList.add('decaying');
       })();
     </script>
     <link rel="icon" href="data:," />
@@ -59,7 +64,7 @@
         --coral-soft:#3d2018;
         --shadow:0 10px 28px rgba(0,0,0,.35);
       }
-      html{ scroll-behavior:smooth; }
+      html{ scroll-behavior:smooth; overflow-x:clip; }
       body{
         margin:0; color:var(--ink);
         /* A calm winter sky: a soft icy-blue wash at the top of the
@@ -233,7 +238,7 @@
       }
       .passed-slash{
         position:absolute; z-index:2; left:50%; top:50%;
-        width:116%; height:7px; border-radius:999px; pointer-events:none;
+        width:106%; height:7px; border-radius:999px; pointer-events:none;
         background:linear-gradient(90deg, rgba(255,59,48,0), #ff3b30 14%, #ff3b30 86%, rgba(255,59,48,0));
         transform:translate(-50%,-50%) rotate(-16deg);
         box-shadow:0 2px 12px rgba(255,59,48,.5);
@@ -975,14 +980,22 @@
       .magic-guide{
         position:fixed; z-index:150; top:0; inset-inline-start:10px;
         width:52px; pointer-events:none;
-        transition:opacity .5s ease;
+        display:none;
+      }
+      .magic-guide.show:not(.gone){
+        display:block;
+        animation:guide-in .5s ease both;
+      }
+      @keyframes guide-in{
+        from{ opacity:0; }
+        to{ opacity:1; }
       }
       /* He is rendered from page load but lives UNDER the welcome
          overlay (z-index 200), so the visitor first sees him the
          moment "ابدأ" lifts the overlay; his button only takes clicks
          once .show is added (see showGuide in the script). Near the
          bottom of the page .gone fades him away. */
-      .magic-guide.gone{ opacity:0; visibility:hidden; transition:opacity .5s ease, visibility 0s linear .5s; }
+      .magic-guide.gone{ display:none; }
       .mg-pos{ position:absolute; top:0; inset-inline-start:0; will-change:transform; }
       /* The dash loop: he runs down ~58px, lands for a beat, then hops
          quickly back up to run again — an endless little run downward.
@@ -1080,6 +1093,133 @@
         .copy-btn{ width:100%; }
         .summary{ padding:15px 14px; }
       }
+      /* ---------- Self-destruct show (on entry) ----------
+         The moment anyone opens the page it looks abandoned and
+         ruined: cobwebs in the corners with a spider dropping in,
+         cracks crawling across the screen, the whole infographic
+         greyed, shaking and tilting while chunks of it get eaten
+         away, a self-destruct countdown, then a full collapse into
+         black — and that's it: the site is NEVER restored and never
+         returns to normal (the owner's explicit call). The final
+         black screen, cobwebs, spider and "404 not found" stay
+         up for good; the welcome overlay never appears. The decay
+         layer is built by the script; the page itself carries the
+         damage via the .decaying / .collapsed classes on <html>.
+         Like the other effects the user asked for, this is
+         deliberately NOT gated on prefers-reduced-motion (his
+         device reports reduced motion, which silently killed
+         earlier effects he wanted); a skip button and Escape jump
+         straight to the destroyed end state instead of restoring. */
+      .wrap{ transition:transform .75s cubic-bezier(.55,-.1,.7,.4), opacity .75s ease, filter .75s ease; }
+      html.decaying .wrap{
+        filter:grayscale(.75) sepia(.38) contrast(1.06) brightness(.92);
+        animation:decay-shake .16s linear infinite;
+      }
+      /* Translation only, no rotation: rotating the full-height page
+         swings its bottom sideways and creates horizontal overflow */
+      @keyframes decay-shake{
+        0%{ transform:translate(0,0); }
+        25%{ transform:translate(.9px,-.7px); }
+        50%{ transform:translate(-1px,.8px); }
+        75%{ transform:translate(.7px,1px); }
+        100%{ transform:translate(-.6px,-.9px); }
+      }
+      html.collapsed .wrap{
+        transform:translateY(70px) scale(.965);
+        opacity:.12; filter:blur(2.5px) grayscale(1) brightness(.6);
+      }
+      /* pointer-events:auto so the ruined page underneath can never
+         be clicked or scrolled back into use */
+      .decay-layer{ position:fixed; inset:0; z-index:500; pointer-events:auto; overflow:hidden; }
+      .decay-grime{
+        position:absolute; inset:0;
+        background:
+          radial-gradient(ellipse 90% 80% at 50% 45%, transparent 52%, rgba(24,18,8,.55) 100%),
+          radial-gradient(circle at 8% 12%, rgba(70,58,30,.35), transparent 34%),
+          radial-gradient(circle at 92% 88%, rgba(70,58,30,.32), transparent 36%),
+          linear-gradient(180deg, rgba(60,50,26,.20), transparent 26%, transparent 78%, rgba(40,32,16,.30));
+      }
+      .decay-flicker{ position:absolute; inset:0; background:#000; opacity:0; animation:decay-flicker 2.9s steps(1) both; }
+      @keyframes decay-flicker{
+        0%,7%,13%,29%,36%,58%,66%,84%,100%{ opacity:0; }
+        9%,11%{ opacity:.34; } 31%,34%{ opacity:.22; }
+        60%,64%{ opacity:.42; } 86%,90%{ opacity:.3; }
+      }
+      .cobweb{ position:absolute; width:clamp(150px,30vw,320px); height:auto; opacity:.92; }
+      .cobweb path{ fill:none; stroke:rgba(238,236,224,.78); stroke-width:1.6; }
+      .cobweb.tl{ top:0; left:0; }
+      .cobweb.tr{ top:0; right:0; transform:scaleX(-1); }
+      .cobweb.bl{ bottom:0; left:0; transform:scaleY(-1); width:clamp(110px,22vw,230px); opacity:.75; }
+      .cobweb.br{ bottom:0; right:0; transform:scale(-1,-1); width:clamp(110px,22vw,230px); opacity:.75; }
+      .decay-cracks{ position:absolute; inset:0; width:100%; height:100%; }
+      .decay-cracks path{
+        fill:none; stroke:rgba(20,16,10,.72); stroke-width:2.2; stroke-linecap:round;
+        stroke-dasharray:100; stroke-dashoffset:100;
+        animation:crack-draw 2.6s ease-out forwards;
+      }
+      .decay-cracks path.thin{ stroke-width:1.2; stroke:rgba(20,16,10,.5); }
+      @keyframes crack-draw{ to{ stroke-dashoffset:0; } }
+      /* A bite eaten out of the screen: an irregular black hole with
+         a crumbly burnt edge, scaled up by the script */
+      .decay-bite{
+        position:absolute; border-radius:58% 42% 55% 45% / 48% 60% 40% 52%;
+        background:radial-gradient(circle, #050403 58%, rgba(24,17,8,.92) 74%, rgba(70,52,24,.55) 86%, transparent 100%);
+        transform:translate(-50%,-50%) scale(0); will-change:transform;
+      }
+      .decay-debris{ position:absolute; top:-14px; border-radius:2px; will-change:transform, opacity; }
+      /* The spider dropping in on its thread, swaying */
+      .decay-spider{ position:absolute; top:0; inset-inline-end:16%; width:64px; transform-origin:50% 0; animation:spider-drop 2.2s cubic-bezier(.3,.7,.4,1) both, spider-sway 3.4s ease-in-out 2.2s infinite alternate; }
+      .decay-spider .thread{ display:block; width:2px; height:120px; margin:0 auto; background:linear-gradient(180deg, rgba(240,238,228,.15), rgba(240,238,228,.85)); }
+      .decay-spider svg{ display:block; width:100%; height:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)); }
+      @keyframes spider-drop{ from{ transform:translateY(-190px); } to{ transform:translateY(0); } }
+      @keyframes spider-sway{ from{ transform:rotate(-4deg); } to{ transform:rotate(4deg); } }
+      /* Self-destruct warning banner with the countdown */
+      .decay-banner{
+        position:absolute; top:12%; left:50%; transform:translateX(-50%) rotate(-1.2deg);
+        max-width:min(92vw, 520px); text-align:center;
+        padding:7px; border-radius:14px;
+        background:repeating-linear-gradient(45deg, #f2b63d 0 16px, #1a1408 16px 32px);
+        box-shadow:0 22px 50px rgba(0,0,0,.55);
+        /* backwards, not both: a forwards fill would keep the final
+           keyframe's opacity:1 and override the script fading the
+           banner out at collapse */
+        animation:banner-in .45s cubic-bezier(.2,1.4,.4,1) backwards;
+      }
+      @keyframes banner-in{ from{ transform:translateX(-50%) translateY(-46px) rotate(-4deg); opacity:0; } to{ transform:translateX(-50%) rotate(-1.2deg); opacity:1; } }
+      .decay-banner-in{ background:rgba(26,10,6,.94); border-radius:9px; padding:16px 22px 14px; color:#ffe9c9; }
+      .decay-banner .db-warn{ margin:0; font-family:"Cairo",sans-serif; font-weight:900; font-size:clamp(20px,5.4vw,30px); color:#ff5a3c; line-height:1.35; }
+      .decay-banner .db-sub{ margin:4px 0 0; font-size:clamp(13.5px,3.6vw,16px); font-weight:700; color:#f3d9ae; }
+      .decay-banner .db-count{
+        margin:2px 0 0; font-family:"Cairo",sans-serif; font-weight:900; line-height:1.1;
+        font-size:clamp(52px,14vw,84px); color:#f2b63d; text-shadow:0 0 26px rgba(242,182,61,.55);
+      }
+      .decay-banner .db-count.tick{ animation:count-tick .5s ease; }
+      @keyframes count-tick{ 0%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+      .decay-blackout{ position:absolute; inset:0; background:#030202; opacity:0; transition:opacity .55s ease; }
+      /* The final state: shown once the collapse completes, then it
+         stays forever — there is no restore after this */
+      .decay-end{
+        position:absolute; inset:0; display:flex; flex-direction:column; gap:6px;
+        align-items:center; justify-content:center; text-align:center; padding:20px;
+        opacity:0; transition:opacity .4s ease; color:#ffe9c9;
+      }
+      .decay-end .de-title{ margin:0; font-family:"Cairo",sans-serif; font-weight:900; font-size:clamp(28px,7.5vw,46px); color:#ff5a3c; text-shadow:0 0 30px rgba(255,90,60,.45); }
+      .decay-end .de-sub{ margin:0; font-size:clamp(15px,4vw,19px); font-weight:700; color:#f3d9ae; }
+      .decay-skip{
+        position:absolute; pointer-events:auto; cursor:pointer;
+        bottom:max(18px, env(safe-area-inset-bottom, 0px)); inset-inline-end:16px;
+        font-family:inherit; font-size:14.5px; font-weight:800;
+        background:rgba(20,16,10,.82); color:#ffe9c9;
+        border:1.5px solid rgba(242,182,61,.65); border-radius:999px;
+        padding:8px 20px; min-height:42px;
+      }
+      .decay-skip:active{ transform:scale(.96); }
+
+      @media (max-width:720px){
+        .decay-spider{ width:48px; inset-inline-end:10%; }
+        .decay-spider .thread{ height:86px; }
+      }
+
       @media (prefers-reduced-motion: reduce){
         html{ scroll-behavior:auto; }
       }
@@ -1118,7 +1258,7 @@
     <div class="magic-guide" id="magic-guide">
       <div class="mg-pos" id="mg-pos">
         <div class="mg-dash">
-          <button class="mg-btn" id="mg-btn" type="button" aria-label="انزل لتحت — كمّل للقسم اللي بعده">
+          <button class="mg-btn" id="mg-btn" type="button" disabled aria-label="انزل لتحت — كمّل للقسم اللي بعده">
             <span class="mg-bob">
               <svg viewBox="0 0 84 100" focusable="false" aria-hidden="true">
                 <circle cx="17" cy="38" r="10.5" fill="#9c6b30"/>
@@ -1173,8 +1313,10 @@
          hover/tap sequence live here (script-driven, decorative). ===== -->
     <div class="sc-boom-layer" id="sc-boom-layer" aria-hidden="true"></div>
 
-    <!-- ===== Welcome overlay (shows on every visit) ===== -->
-    <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <!-- ===== Welcome overlay (kept in the page but never shown: the
+         self-destruct show no longer restores the site, so nothing
+         ever reveals this) ===== -->
+    <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
       <div class="welcome-card">
         <p class="w-hello">👋 أهلاً بيك في</p>
         <h2 id="welcome-title">المستوى الثاني</h2>
@@ -1718,32 +1860,194 @@
           setTimeout(function(){ layer.remove(); }, 3800);
         }
 
-        // ---- Welcome overlay: shows on every visit. Pressing "ابدأ" (or
-        // ---- Escape) closes it and goes straight to the page content ----
-        var welcome = document.getElementById('welcome');
-        var welcomeStart = document.getElementById('welcome-start');
-        if(welcome && welcomeStart){
-          document.body.classList.add('welcome-open');
-          welcomeStart.focus();
-          var closeWelcome = function(){
-            if(welcome.hidden) return;
-            welcome.classList.add('closing');
-            document.body.classList.remove('welcome-open');
-            setTimeout(function(){ welcome.hidden = true; }, 360);
-            // Page is now revealed: start the magical count-up in the side panel
-            setTimeout(runCounters, 380);
-            // …and let little Santa out to run down the side
-            setTimeout(showGuide, 550);
-          };
-          welcomeStart.addEventListener('click', function(){
-            flyPapers();
-            closeWelcome();
-          });
-          document.addEventListener('keydown', function(e){
-            if(e.key !== 'Escape') return;
-            closeWelcome();
-          });
+        // ---- Self-destruct show: on entry the site looks abandoned
+        // ---- and ruined — cobwebs in the corners, a spider dropping
+        // ---- in, cracks crawling over the screen, the infographic
+        // ---- greyed and shaking while cards tilt and chunks of the
+        // ---- screen get eaten away, a self-destruct countdown, then
+        // ---- a full collapse into black. There is NO restore: the
+        // ---- site never returns to normal, the welcome overlay
+        // ---- never appears, and the destroyed end screen (cobwebs,
+        // ---- spider, "404 not found") stays up for good. Skip
+        // ---- button / Escape jump straight to that end state.
+        // ---- Deliberately NOT gated on prefers-reduced-motion
+        // ---- (see the note on the .decay-layer styles).
+        var decayRunning = false, decayEnded = false, decayTimers = [], decayAnims = [], decayLayer = null;
+        var COBWEB_PATHS =
+          '<path d="M0 0 L200 14 M0 0 L185 75 M0 0 L149 134 M0 0 L88 180 M0 0 L14 200"/>' +
+          '<path d="M45 3 Q40 10 42 17 Q36 24 33 30 Q26 34 20 40 Q11 42 3 45"/>' +
+          '<path d="M85 6 Q76 17 79 32 Q68 44 63 57 Q49 66 37 76 Q20 79 6 85"/>' +
+          '<path d="M125 9 Q112 26 116 47 Q100 64 93 84 Q72 97 55 112 Q30 117 9 125"/>' +
+          '<path d="M165 12 Q147 35 153 62 Q132 85 123 110 Q95 128 72 148 Q40 156 12 165"/>';
+        function cobweb(cls){
+          return '<svg class="cobweb ' + cls + '" viewBox="0 0 200 200" aria-hidden="true" focusable="false">' + COBWEB_PATHS + '</svg>';
         }
+        var SPIDER_SVG =
+          '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+          '<g stroke="#221c14" stroke-width="3.4" stroke-linecap="round" fill="none">' +
+          '<path d="M26 30 L12 16 L5 20"/><path d="M24 36 L8 32 L3 40"/>' +
+          '<path d="M25 42 L11 48 L7 58"/><path d="M28 46 L19 56 L20 63"/>' +
+          '<path d="M38 30 L52 16 L59 20"/><path d="M40 36 L56 32 L61 40"/>' +
+          '<path d="M39 42 L53 48 L57 58"/><path d="M36 46 L45 56 L44 63"/></g>' +
+          '<ellipse cx="32" cy="41" rx="11" ry="14" fill="#2b2118"/>' +
+          '<path d="M32 30 L36 38 L32 46 L28 38 Z" fill="#8a5a24"/>' +
+          '<circle cx="32" cy="24" r="8.5" fill="#3a2c1c"/>' +
+          '<circle cx="28.6" cy="22.5" r="1.9" fill="#f5eedd"/>' +
+          '<circle cx="35.4" cy="22.5" r="1.9" fill="#f5eedd"/>' +
+          '<path d="M28 31 L26.5 35 M36 31 L37.5 35" stroke="#221c14" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        // Jump straight to the destroyed end state and stay there:
+        // black screen, cobwebs, spider and "404 not found" forever.
+        // Nothing here ever removes the layer or repairs the page.
+        function endDecayNow(){
+          if(decayEnded || !decayLayer) return;
+          decayEnded = true;
+          decayTimers.forEach(function(t){ clearTimeout(t); });
+          decayTimers = [];
+          var root = document.documentElement;
+          root.classList.remove('decaying');
+          root.classList.add('collapsed');
+          var banner = decayLayer.querySelector('#decay-banner');
+          if(banner){ banner.style.transition = 'opacity .3s ease'; banner.style.opacity = '0'; }
+          var skip = decayLayer.querySelector('#decay-skip');
+          if(skip) skip.style.display = 'none';
+          decayLayer.querySelector('#decay-blackout').style.opacity = '1';
+          decayLayer.querySelector('#decay-end').style.opacity = '1';
+        }
+        function startDecay(){
+          if(decayRunning) return;
+          decayRunning = true;
+          var root = document.documentElement;
+          root.classList.add('decaying');
+          root.classList.remove('collapsed');
+          var layer = document.createElement('div');
+          layer.className = 'decay-layer';
+          layer.innerHTML =
+            '<div class="decay-grime"></div>' +
+            // Blackout sits UNDER the cobwebs/cracks/spider so they
+            // stay visible on the final black screen
+            '<div class="decay-blackout" id="decay-blackout"></div>' +
+            cobweb('tl') + cobweb('tr') + cobweb('bl') + cobweb('br') +
+            '<svg class="decay-cracks" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+              '<path pathLength="100" d="M0 60 L140 120 L212 104 L332 192 L432 176"/>' +
+              '<path class="thin" pathLength="100" style="animation-delay:.5s" d="M212 104 L262 192 L242 284"/>' +
+              '<path pathLength="100" style="animation-delay:.25s" d="M1000 36 L862 130 L792 110 L682 212"/>' +
+              '<path class="thin" pathLength="100" style="animation-delay:.8s" d="M792 110 L742 206 L770 292"/>' +
+              '<path pathLength="100" style="animation-delay:.45s" d="M118 700 L222 558 L202 468 L322 388"/>' +
+              '<path pathLength="100" style="animation-delay:.65s" d="M1000 642 L882 542 L902 452 L782 372"/>' +
+              '<path class="thin" pathLength="100" style="animation-delay:1s" d="M502 0 L472 112 L542 202 L502 302"/>' +
+            '</svg>' +
+            '<div class="decay-spider"><span class="thread"></span>' + SPIDER_SVG + '</div>' +
+            '<div class="decay-flicker"></div>' +
+            '<div class="decay-banner" id="decay-banner"><div class="decay-banner-in">' +
+              '<p class="db-warn">⚠️ تحذير: تدمير ذاتي للموقع</p>' +
+              '<p class="db-sub">الموقع واقع ومهجور… 🕸️</p>' +
+              '<p class="db-count" id="decay-count">٥</p>' +
+            '</div></div>' +
+            '<div class="decay-end" id="decay-end">' +
+              '<p class="de-title" lang="en" dir="ltr">404 not found</p>' +
+              '<p class="de-sub">الموقع اتوقف خلاص… والعنكبوت بقى صاحب المكان 🕷️</p>' +
+            '</div>' +
+            '<button class="decay-skip" id="decay-skip" type="button">تخطي الشو ⏭</button>';
+          document.body.appendChild(layer);
+          decayLayer = layer;
+          // The ruined page underneath is dead for good: no scrolling,
+          // no clicking, no tabbing back into it
+          document.body.style.overflow = 'hidden';
+          Array.prototype.forEach.call(document.body.children, function(el){
+            if(el !== layer) el.inert = true;
+          });
+          layer.querySelector('#decay-skip').addEventListener('click', endDecayNow);
+          function dt(fn, ms){ decayTimers.push(setTimeout(fn, ms)); }
+          // Cards and panels tilt, sag and start falling apart
+          var victims = document.querySelectorAll('.card, .side-counter, .faq, .summary, .searchbar, .filterbar');
+          victims.forEach(function(el, i){
+            var rot = (Math.random() * 5 - 2.5).toFixed(2);
+            var drop = (14 + Math.random() * 46).toFixed(0);
+            decayAnims.push(el.animate([
+              { transform:'translateY(0) rotate(0deg)' },
+              { transform:'translateY(' + (drop * 0.4) + 'px) rotate(' + (rot * 0.6) + 'deg)', offset:.55 },
+              { transform:'translateY(' + drop + 'px) rotate(' + rot + 'deg)' }
+            ], { duration:1500, delay:450 + i * 120, easing:'cubic-bezier(.5,.05,.7,.4)', fill:'forwards' }));
+          });
+          // Chunks of the screen get eaten away, bite by bite
+          for(var b = 0; b < 14; b++){
+            (function(){
+              dt(function(){
+                if(!decayLayer) return;
+                var bite = document.createElement('i');
+                bite.className = 'decay-bite';
+                var size = 90 + Math.random() * 230;
+                bite.style.width = size + 'px';
+                bite.style.height = (size * (0.72 + Math.random() * 0.5)) + 'px';
+                bite.style.left = (Math.random() * 100) + '%';
+                bite.style.top = (Math.random() * 100) + '%';
+                // Under the blackout, so the final black screen is
+                // clean apart from cobwebs, spider and the 404
+                layer.insertBefore(bite, layer.querySelector('#decay-blackout'));
+                decayAnims.push(bite.animate([
+                  { transform:'translate(-50%,-50%) scale(0) rotate(0deg)' },
+                  { transform:'translate(-50%,-50%) scale(1) rotate(' + (Math.random() * 70 - 35) + 'deg)' }
+                ], { duration:850, easing:'cubic-bezier(.3,.7,.4,1)', fill:'forwards' }));
+              }, 650 + b * 165 + Math.random() * 120);
+            })();
+          }
+          // Dust and debris raining down
+          var debrisColors = ['#6b5836', '#4a3d28', '#8a7648', '#3a332a', '#977f52'];
+          for(var d = 0; d < 46; d++){
+            var bit = document.createElement('i');
+            bit.className = 'decay-debris';
+            var s = 3 + Math.random() * 8;
+            bit.style.width = s + 'px';
+            bit.style.height = (s * (0.6 + Math.random())) + 'px';
+            bit.style.left = (Math.random() * 100) + '%';
+            bit.style.background = debrisColors[d % debrisColors.length];
+            layer.appendChild(bit);
+            decayAnims.push(bit.animate([
+              { transform:'translate(0,-4vh) rotate(0deg)', opacity:0 },
+              { opacity:.95, offset:.12 },
+              { transform:'translate(' + (Math.random() * 90 - 45) + 'px,112vh) rotate(' + (Math.random() * 540 - 270) + 'deg)', opacity:.85 }
+            ], { duration:1500 + Math.random() * 1300, delay:Math.random() * 1900, easing:'cubic-bezier(.45,.1,.7,.6)', fill:'both' }));
+          }
+          // The countdown: ٥ ٤ ٣ ٢ ١
+          var countEl = layer.querySelector('#decay-count');
+          var digits = ['٥', '٤', '٣', '٢', '١'];
+          digits.forEach(function(digit, i){
+            dt(function(){
+              if(!countEl) return;
+              countEl.textContent = digit;
+              countEl.classList.remove('tick');
+              void countEl.offsetWidth;
+              countEl.classList.add('tick');
+            }, i * 520);
+          });
+          // Collapse, blackout, then "404 not found" — and it stays
+          // that way. No repair, no restore, no way back.
+          var banner = layer.querySelector('#decay-banner');
+          var blackout = layer.querySelector('#decay-blackout');
+          var endMsg = layer.querySelector('#decay-end');
+          var skip = layer.querySelector('#decay-skip');
+          dt(function(){
+            root.classList.remove('decaying');
+            root.classList.add('collapsed');
+            banner.style.transition = 'opacity .3s ease';
+            banner.style.opacity = '0';
+            skip.style.display = 'none';
+          }, 2650);
+          dt(function(){ blackout.style.opacity = '1'; }, 3050);
+          dt(function(){
+            decayEnded = true;
+            endMsg.style.opacity = '1';
+          }, 3650);
+        }
+
+        // ---- The show runs on entry and the site never comes back:
+        // ---- the welcome overlay is never shown. Escape only jumps
+        // ---- to the destroyed "404 not found" end state sooner ----
+        document.addEventListener('keydown', function(e){
+          if(e.key !== 'Escape') return;
+          endDecayNow();
+        });
+        startDecay();
 
         // ---- Theme toggle: flips data-theme between dark and light ----
         // ---- (the head script set the initial theme from the saved
@@ -2167,6 +2471,8 @@
           mgPos.style.transform = 'translateY(' + (24 + p * travel) + 'px)';
           if(p > 0.93) guide.classList.add('gone');
           else guide.classList.remove('gone');
+          // He is only operable while actually visible
+          if(mgBtn) mgBtn.disabled = !guideShown || guide.classList.contains('gone');
         }
         function spawnSpark(){
           if(!guideShown || !guide || !mgBtn || !mgSparks) return;
@@ -2196,6 +2502,7 @@
           if(!guide || guideShown) return;
           guideShown = true;
           guide.classList.add('show');
+          if(mgBtn) mgBtn.disabled = false;
           placeGuide();
           setInterval(spawnSpark, 150);
         }
